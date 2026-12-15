@@ -11,10 +11,10 @@
 var API_URL = "https://script.google.com/macros/s/AKfycbwW-uHU2r5u8Nv4tF_zqnXoiwq_TwyGgIp7a1JmNyDESJzBgTDYQqCsZH2EhXpjKrgm/exec";
 var AMAZON_TAG = "bumblepickleb-20";
 </script>
-<title>The No-Fold Laundry Loop: free family laundry planner</title>
-<meta name="description" content="Give everyone their own laundry day, skip the sorting and the folding, and print a free fridge chart and basket labels. Free planner for busy families.">
-<meta property="og:title" content="The No-Fold Laundry Loop">
-<meta property="og:description" content="One person, one wash day, two baskets, one kind of sock. Make your family's laundry week free.">
+<title>Laundry Loop: less sorting, less matching, less folding</title>
+<meta name="description" content="You've been doing too much laundry work. Laundry Loop is a simple family system that cuts out sorting, matching and everyday folding. Create your free plan.">
+<meta property="og:title" content="You've been doing too much laundry work.">
+<meta property="og:description" content="Less sorting. Less matching. Less folding. Create your free personalized family laundry plan.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#D3EAFB">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%23FFD02E'/%3E%3Cpath d='M18 8h14v18l-3 4-9 9c-3 3-8 2-10-1s-1-7 2-9l6-5z' fill='%231F4FD8' stroke='%2312235A' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -123,7 +123,11 @@ nav a:hover{text-decoration:underline}
 .swapbox{max-width:760px;margin:26px auto 0}
 .swapbox svg{width:100%;height:auto;display:block}
 .swapbox input{width:100%;accent-color:var(--blue);height:44px}
-.rules{display:grid;gap:26px;margin-top:40px}
+.rules{display:grid;gap:26px;margin-top:28px}
+.steps5{margin:26px auto 0;max-width:760px;padding-left:1.5em;font-size:1.12rem;display:grid;gap:8px}
+.steps5 li::marker{font-weight:700;color:var(--blue)}
+.left{max-width:760px;margin:22px auto 0;background:#fff;border:2px dashed var(--line);border-radius:6px;padding:16px 18px}
+.fit{margin-top:40px;background:var(--sun);border:2px solid var(--ink);border-radius:10px;padding:20px 22px}.fit p{max-width:72ch;margin-top:6px}
 .rules h3{font-size:1.3rem}
 @media (min-width:760px){.rules{grid-template-columns:repeat(2,1fr);gap:30px 56px}}
 
@@ -205,8 +209,8 @@ footer a{color:var(--sun)}
 <main>
 <section id="top">
  <div class="wrap">
-  <h1 id="heroTitle">Stop folding your kids' laundry.</h1>
-  <p class="lead" id="heroSub">Give everyone their own wash day, two baskets and one kind of sock. Nothing to sort, nothing to match, almost nothing to put away.</p>
+  <h1 id="heroTitle">You've been doing too much laundry work.</h1>
+  <p class="lead" id="heroSub">Less sorting. Less matching. Less folding. Laundry Loop is a simple system that takes most of those jobs off your list.</p>
   <div class="row" style="margin-top:22px"><a class="btn" id="heroBtn" href="#plan">Make our laundry week</a><a class="btn plain" id="heroLog" href="#family" hidden>Log in</a></div>
  </div>
  <div class="ropebox">
@@ -233,8 +237,8 @@ footer a{color:var(--sun)}
 
 <section id="plan">
  <div class="wrap">
-  <h2>Who washes when</h2>
-  <p class="lead">First names or nicknames are fine. The washing line above changes as you go.</p>
+  <h2>Create your free family laundry plan</h2>
+  <p class="lead">Give each person a wash day. First names or nicknames are fine. The washing line above changes as you go.</p>
   <div style="margin:26px 0 22px;display:grid;gap:18px">
    <div style="max-width:420px"><label class="lab" for="famName">Family name (optional)</label><input type="text" id="famName" maxlength="40" placeholder="The Miller family"></div>
    <div><span class="lab" id="wdl">Days you can do laundry</span><div class="chips" id="washDays" role="group" aria-labelledby="wdl"></div></div>
@@ -251,17 +255,27 @@ footer a{color:var(--sun)}
 
 <section id="swap">
  <div class="wrap">
-  <h2>Two baskets, one swap</h2>
-  <p class="lead">Slide through one kid's week. By wash day the clean basket is nearly empty, so there is nothing left to put away.</p>
+  <h2>How the two baskets work</h2>
+  <p class="lead">Each person gets two. Slide through one kid's week to see it.</p>
   <div class="swapbox"><div id="swapArt"></div>
    <label class="lab" for="swapDay" id="swapText" style="text-align:center;min-height:3.2em"></label>
    <input type="range" id="swapDay" min="0" max="7" value="0"></div>
+  <ol class="steps5">
+   <li><strong>Wear</strong> clothes straight from the clean basket.</li>
+   <li><strong>Drop</strong> worn clothes in the dirty basket.</li>
+   <li><strong>Wash and dry</strong> the dirty clothes on laundry day.</li>
+   <li><strong>Dump</strong> them in the clean basket.</li>
+   <li><strong>Swap</strong> the baskets back into place and start again.</li>
+  </ol>
+  <p class="left"><strong>Clean clothes left from last week?</strong> Leave them in. Put the fresh load underneath and the leftovers on top, so they get worn first. If the same things are left every week, that person has more clothes than they need.</p>
+  <h2 style="margin-top:64px">The four ideas behind it</h2>
   <div class="rules">
    <div><h3>One person, one wash day</h3><p>Every load belongs to one person, so sorting disappears. Towels and bedding get a day of their own.</p></div>
    <div><h3>Stop folding everyday clothes</h3><p>Tees, shorts, pajamas and underwear go from the dryer to the clean basket or an open bin. Hang only what truly wrinkles.</p></div>
-   <div><h3>Two matching baskets each</h3><p>One is being worn, one is filling up. On wash day they trade places.</p></div>
+   <div><h3>Two matching baskets each</h3><p>One to wear from, one to fill up. On wash day the dirty one refills the clean one.</p></div>
    <div><h3>One kind of sock</h3><p>One brand and one color per person. Grab any two and go.</p></div>
   </div>
+  <div class="fit"><h3>Make it fit your family</h3><p>These are guidelines, not strict rules. Add a second wash day for the kid in sports. Hang what wrinkles. Fold what you like folded. Wash delicates, work clothes or heavily soiled things on their own. Even one of the four ideas saves you work.</p></div>
  </div>
 </section>
 
@@ -407,7 +421,8 @@ footer a{color:var(--sun)}
 <footer><div class="wrap">
  <p>As an Amazon Associate I earn from qualifying purchases. Links to Amazon are paid links, and they cost you nothing extra.</p>
  <p><button class="btn" id="tell" type="button">Share this site with another family</button></p>
- <p>The No-Fold Laundry Loop. <a href="#faq">What we save and who can see it</a></p>
+ <p>Laundry Loop. Simplify laundry. Reclaim your time.</p>
+ <p><a href="#faq">What we save and who can see it</a></p>
 </div></footer>
 <div id="toast" role="status" hidden></div>
 <div id="print"></div>
@@ -493,7 +508,7 @@ function streak(){
  var n=all(0)?1:0,o=-1;while(o>-10&&all(o)){n++;o--}return n}
 function drawToday(){
  $('today').hidden=!S.saved;
- $('heroTitle').textContent=S.saved&&S.plan.title?S.plan.title:S.saved?'Our laundry week':"Stop folding your kids' laundry.";
+ $('heroTitle').textContent=S.saved&&S.plan.title?S.plan.title:S.saved?'Our laundry week':"You've been doing too much laundry work.";
  $('heroSub').hidden=S.saved;
  $('heroBtn').textContent=S.saved?"See today's load":'Make our laundry week';$('heroBtn').href=S.saved?'#today':'#plan';
  if(!S.saved)return;
@@ -684,7 +699,7 @@ $('logForm').onsubmit=function(e){e.preventDefault();
  else if(S.saved&&!confirm('Log in? Your family board replaces the plan on this device.'))return;
  work($('lGo'),'shareMsg',q,function(r){var t=S.timer,c=S.calTime;if(!n)S=fresh();S.timer=t;S.calTime=c;S.ops=[];S.dirty=false;adopt(r);$('lPass').value='';$('lShow').checked=false;$('lPass').type='password';drawPlan();drawAll();$(n?'family':'today').scrollIntoView();toast(n?'Your login is ready. Use it on every phone.':'Welcome back.')})};
 $('setForm').onsubmit=function(e){e.preventDefault();work($('sGo'),'shareMsg',{action:'setlogin',code:S.code,email:$('sEmail').value,password:$('sPass').value,current:$('sCur').value},function(r){S.login=r.login;keep();$('sPass').value=$('sCur').value='';$('setBox').open=false;drawFamily();toast('Login saved.')})};
-$('tell').onclick=function(){var u=location.origin+location.pathname;if(navigator.share)navigator.share({title:'The No-Fold Laundry Loop',text:'Free laundry planner for families. Make your own login.',url:u}).catch(function(){});else navigator.clipboard.writeText(u).then(function(){toast('Website address copied.')},function(){toast(u)})};
+$('tell').onclick=function(){var u=location.origin+location.pathname;if(navigator.share)navigator.share({title:'Laundry Loop',text:'Less sorting, less matching, less folding. Create your free family laundry plan.',url:u}).catch(function(){});else navigator.clipboard.writeText(u).then(function(){toast('Website address copied.')},function(){toast(u)})};
 function openBoard(code,btn){
  if(S.code===code)return sync();
  if(S.saved&&!confirm('Open this family board? It replaces the plan on this device.'))return;
