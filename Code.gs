@@ -1,13 +1,19 @@
 /**
+ * @OnlyCurrentDoc
+ *
  * THE NO-FOLD LAUNDRY LOOP - Google Apps Script
  *
+ * The line above limits this script to this one Google Sheet.
+ * It cannot open your other files and it does not use your email.
+ *
  * FIRST TIME:
- *   1. Open your Google Sheet, then Extensions > Apps Script.
+ *   1. In your Google Sheet click Extensions > Apps Script.
  *   2. Delete what is there, paste this whole file, click Save.
- *   3. Pick setupEverything in the menu at the top and click Run.
- *   4. Go back to the Sheet and follow the "Start Here" tab.
+ *   3. Pick setupEverything in the menu at the top, click Run, and approve once.
+ *   4. Click Deploy and follow step 1 on the Start Here tab.
  *
  * Running setupEverything again is safe. It never erases your data.
+ * Email reminders are optional and live in their own file, Reminders.gs.
  */
 
 var SITE_NAME = 'The No-Fold Laundry Loop';
@@ -188,14 +194,15 @@ var PRODUCTS = [
 /* ---------- MENU ---------- */
 
 function onOpen() {
-  SpreadsheetApp.getUi().createMenu('Laundry Loop')
+  var menu = SpreadsheetApp.getUi().createMenu('Laundry Loop')
     .addItem('Set up everything', 'setupEverything')
     .addItem('Make private links for new families', 'makeFamilyLinks')
     .addItem('Test everything', 'testEverything')
     .addSeparator()
-    .addItem('Save this week and start a new one', 'startNewWeek')
-    .addItem('Email me a sample reminder', 'sendSampleReminder')
-    .addToUi();
+    .addItem('Save this week and start a new one', 'startNewWeek');
+  if (typeof sendSampleReminder === 'function') menu.addItem('Email me a sample reminder', 'sendSampleReminder');
+  menu.addToUi();
+  try { rollWeek_(); } catch (err) { console.error(err); }
 }
 
 /* ---------- SETUP ---------- */
@@ -224,7 +231,7 @@ function setupEverything() {
     ss.moveActiveSheet(i + 1);
   });
   ss.setActiveSheet(ss.getSheetByName(T.start));
-  makeTriggers_();
+  rollWeek_();
   ss.toast('All 11 tabs are ready. Follow the steps on the Start Here tab.', SITE_NAME, 10);
 }
 
@@ -234,22 +241,17 @@ function buildTab_(ss, name, builder) {
   var key = 'tab_' + name;
   var sh = ss.getSheetByName(name);
   if (sh && props.getProperty(key) === String(sh.getSheetId())) return;
-  if (sh) {
+  if (sh && props.getProperty(key) === 'building ' + sh.getSheetId()) {
+    ss.deleteSheet(sh); // left half done by a run that was interrupted
+  } else if (sh) {
     var old = 'Old - ' + name, n = 2;
     while (ss.getSheetByName(old)) old = 'Old ' + (n++) + ' - ' + name;
     sh.setName(old);
   }
   sh = ss.insertSheet(name);
+  props.setProperty(key, 'building ' + sh.getSheetId());
   builder(sh);
   props.setProperty(key, String(sh.getSheetId()));
-}
-
-function makeTriggers_() {
-  ScriptApp.getProjectTriggers().forEach(function (t) {
-    if (['hourlyJob', 'startNewWeek'].indexOf(t.getHandlerFunction()) > -1) ScriptApp.deleteTrigger(t);
-  });
-  ScriptApp.newTrigger('hourlyJob').timeBased().everyHours(1).create();
-  ScriptApp.newTrigger('startNewWeek').timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(2).create();
 }
 
 function book_() {
@@ -283,7 +285,7 @@ function buildStart_(sh) {
   title_(sh, 'START HERE', 'Do these in order. Tick each box as you finish.', 4);
   widths_(sh, [60, 260, 620, 70]);
   var rows = [
-    ['1', 'Publish the script', 'In Apps Script click Deploy (top right) > New deployment. Click the gear and choose Web app. Set "Execute as" to Me. Set "Who has access" to Anyone. Click Deploy, approve the permissions, then click Copy under Web app URL.'],
+    ['1', 'Publish the script', 'In Apps Script click Deploy (top right) > New deployment. Click the gear and choose Web app. Set "Execute as" to Me. Set "Who has access" to Anyone. Click Deploy. You already approved the script, so if Google asks again just choose the same account and click Allow. Then click Copy under Web app URL.'],
     ['2', 'Paste that link into the website', 'Open github.com/pickledbee/Laundryloop and click index.html. Click the pencil at the top right of the file. Near the very top find  var API_URL = "";  and paste your link between the two quote marks. Click the green Commit changes button, then Commit changes again.'],
     ['3', 'Turn the website on', 'In the same repository click Settings > Pages (left side). Under Branch pick main, then click Save. Wait about two minutes and refresh. Your website address appears at the top.'],
     ['4', 'Connect your domain (when you have one)', 'On the same Pages screen type your domain in Custom domain and click Save. At Namecheap open Domain List > Manage > Advanced DNS. Delete the old parking records. Add four A Records, Host @, with values 185.199.108.153, 185.199.109.153, 185.199.110.153 and 185.199.111.153. Add one CNAME Record, Host www, value pickledbee.github.io. When GitHub shows the check mark, tick Enforce HTTPS.'],
@@ -356,7 +358,7 @@ function starterPlan_(title, people) {
 }
 
 function buildTracker_(sh) {
-  title_(sh, 'THE 15-MINUTE NO-FOLD LAUNDRY LOOP', 'Your own family tracker. It saves itself to Week History and clears early every Monday.', 9);
+  title_(sh, 'THE 15-MINUTE NO-FOLD LAUNDRY LOOP', 'Your own family tracker. It saves to Week History and clears the first time you open this Sheet each week.', 9);
   widths_(sh, [120, 170, 160, 90, 90, 110, 110, 150, 320]);
   sh.getRange('B4').setValue('Weekly progress');
   sh.getRange('D4').setValue('Loads finished');
@@ -443,7 +445,7 @@ function buildRules_(sh) {
 }
 
 function buildHistory_(sh) {
-  title_(sh, 'WEEK HISTORY', 'One line per week, saved automatically early Monday.', 4);
+  title_(sh, 'WEEK HISTORY', 'One line per week, saved the first time you open this Sheet in a new week.', 4);
   widths_(sh, [160, 140, 140, 140]);
   sh.getRange(4, 2, 1, 4).setValues([['Week ending', 'Loads finished', 'Loads planned', 'Steps done']]);
   head_(sh.getRange(4, 2, 1, 4));
@@ -515,7 +517,7 @@ function buildSettings_(sh) {
   head_(sh.getRange(4, 2, 1, 3));
   var rows = [
     ['Website address', 'https://pickledbee.github.io/Laundryloop/', 'Full address starting with https://. Used for family links and reminder emails. Change it when you connect your own domain.'],
-    ['Reminder emails', 'On', 'On or Off. A regular Gmail account can send about 100 emails a day, and the script stops safely before that.'],
+    ['Reminder emails', 'On', 'Optional. Works only after you add the Reminders.gs file. A regular Gmail account can send about 100 emails a day, and the script stops safely before that.'],
     ['Emails to keep in reserve', 10, 'The script never uses your last few emails of the day, so your other scripts keep working.'],
     ['Visitors can make their own board', 'On', 'On: anyone on your website can make a private board. Off: only you can, from the Give to Families tab.']
   ];
@@ -591,8 +593,24 @@ function fillDashboard_(sh) {
 
 /* ---------- YOUR OWN WEEKLY TRACKER ---------- */
 
-/** Saves the week to Week History, then clears the check boxes. Runs by itself early Monday. */
-function startNewWeek() {
+/** Returns the Monday of this week, like 2026-12-14. */
+function monday_() {
+  var now = new Date(), d = Number(Utilities.formatDate(now, TIME_ZONE, 'u')) - 1;
+  return Utilities.formatDate(new Date(now.getTime() - d * 864e5), TIME_ZONE, 'yyyy-MM-dd');
+}
+
+/** If a new week has begun since the Sheet was last opened, saves the old week and clears the boxes. */
+function rollWeek_() {
+  var props = PropertiesService.getDocumentProperties(), was = props.getProperty('week'), now = monday_();
+  if (was === now) return;
+  if (was) startNewWeek(was);
+  props.setProperty('week', now);
+}
+
+/** Saves the week to Week History, then clears the check boxes. */
+function startNewWeek(week) {
+  var start = (typeof week === 'string' ? week : monday_()).split('-').map(Number);
+  var sunday = new Date(start[0], start[1] - 1, start[2] + 6, 12);
   var ss = book_();
   var sh = ss.getSheetByName(T.track), hist = ss.getSheetByName(T.hist);
   if (!sh || !hist) return;
@@ -607,7 +625,7 @@ function startNewWeek() {
   });
   if (steps > 0) {
     var at = Math.max(hist.getLastRow(), 4) + 1;
-    hist.getRange(at, 2, 1, 4).setValues([[new Date(), finished, planned, planned ? steps / (planned * 4) : 0]]);
+    hist.getRange(at, 2, 1, 4).setValues([[sunday, finished, planned, planned ? steps / (planned * 4) : 0]]);
     hist.getRange(at, 2).setNumberFormat('mmm d, yyyy');
     hist.getRange(at, 5).setNumberFormat('0%');
   }
@@ -646,7 +664,7 @@ function handle_(q) {
     switch (q.action) {
       case 'create': return apiCreate_(q);
       case 'sync': return apiSync_(q);
-      case 'remind': return apiRemind_(q);
+      case 'remind': return remindersReady_() ? apiRemind_(q) : { ok: false, error: 'Email reminders are not switched on yet. Use the calendar button instead.' };
       case 'confirm': return apiConfirm_(q);
       case 'stop': return apiStop_(q);
       case 'delete': return apiDelete_(q);
@@ -674,6 +692,7 @@ function apiCreate_(q) {
 }
 
 function addFamily_(plan, ticks) {
+  tidy_();
   var sh = book_().getSheetByName(T.fam), code;
   do { code = newCode_(); } while (findFamily_(code));
   var now = new Date(), row = [];
@@ -713,25 +732,6 @@ function apiSync_(q) {
   var s = state_(f);
   s.conflict = conflict;
   return s;
-}
-
-function apiRemind_(q) {
-  var f = findFamily_(q.code);
-  if (!f) return missing_();
-  if (!remindersReady_()) return { ok: false, error: 'Email reminders are not switched on yet. Use the calendar button instead.' };
-  var email = String(q.email || '').trim().toLowerCase();
-  if (email.length > 120 || !/^[a-z0-9][^\s@,;<>"']*@[^\s@,;<>"']+\.[a-z]{2,}$/.test(email)) return { ok: false, error: 'Check the email address and try again.' };
-  var hour = Number(q.hour);
-  if ([6, 7, 8, 18, 19, 20].indexOf(hour) < 0) return { ok: false, error: 'Pick a reminder time.' };
-  if (!allow_('mail_' + f.code, 3, 21600) || !allow_('mail_' + hash_(email), 3, 21600) || !allow_('mail_all', 25, 21600) || mailLeft_() < 1)
-    return { ok: false, error: 'Too many codes sent. Try again later, or use the calendar button.' };
-  var pin = digits_(6);
-  CacheService.getScriptCache().put('pin_' + f.code, JSON.stringify({ pin: pin, email: email, hour: hour, tz: zone_(q.tz) }), 1800);
-  MailApp.sendEmail({
-    to: email, name: SITE_NAME, subject: pin + ' is your laundry reminder code',
-    body: 'Type ' + pin + ' on the website to turn on laundry day reminders. It works for 30 minutes.\n\nIf you did not ask for this, ignore this email and nothing will be sent.'
-  });
-  return { ok: true, sent: true };
 }
 
 function apiConfirm_(q) {
@@ -804,71 +804,8 @@ function readProducts_() {
   return list;
 }
 
-/* ---------- REMINDERS ---------- */
-
-/** Runs every hour. Sends each family its reminder, and tidies old records at night. */
-function hourlyJob() {
-  var now = new Date();
-  if (Number(Utilities.formatDate(now, TIME_ZONE, 'H')) === 3) tidy_(now);
-  if (!remindersReady_()) return;
-  var sh = book_().getSheetByName(T.fam), last = sh.getLastRow();
-  if (last < 2) return;
-  var rows = sh.getRange(2, 1, last - 1, FAM_HEAD.length).getValues(), left = mailLeft_();
-  for (var i = 0; i < rows.length && left > 0; i++) {
-    var r = rows[i];
-    if (r[F.status] !== 'on' || !r[F.email]) continue;
-    try {
-      var job = dueReminder_(r, now);
-      if (!job) continue;
-      // Look the family up again: they may have stopped or moved rows since this run began.
-      var f = findFamily_(r[F.code]);
-      if (!f || f.row[F.status] !== 'on') continue;
-      sendReminder_(f.row[F.email], job.names, job.tomorrow, f.row[F.stop], f.code);
-      sh.getRange(f.at, F.sent + 1).setValue(job.stamp);
-      left--;
-    } catch (err) {
-      console.error('Reminder failed on row ' + (i + 2) + ': ' + err);
-    }
-  }
-}
-
-function dueReminder_(r, now) {
-  var tz = zone_(r[F.tz]), hour = Number(r[F.hour]), h = Number(Utilities.formatDate(now, tz, 'H'));
-  if (h < hour || h > hour + 2) return null;
-  var stamp = Utilities.formatDate(now, tz, 'yyyy-MM-dd');
-  if (String(r[F.sent]) === stamp) return null;
-  var tomorrow = hour >= 12;
-  var day = Number(Utilities.formatDate(now, tz, 'u')) - 1; // 0 = Monday
-  if (tomorrow) day = (day + 1) % 7;
-  var done = tomorrow ? {} : (parse_(r[F.ticks], {})[stamp] || {});
-  var names = parse_(r[F.plan], { baskets: [] }).baskets.filter(function (b) { return b.days.indexOf(day) > -1 && done[b.id] !== 15; }).map(function (b) { return b.name; });
-  return names.length ? { names: names, tomorrow: tomorrow, stamp: stamp } : null;
-}
-
-// Amazon does not allow affiliate links inside emails, so these link only to your website.
-function sendReminder_(to, names, tomorrow, stopKey, code) {
-  var site = siteUrl_(), board = site + (code ? '#family=' + code : ''), who = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0];
-  var when = tomorrow ? 'Tomorrow' : 'Today', stop = site + '?stop=' + stopKey;
-  var steps = tomorrow ? ['Bring the dirty basket to the washer tonight.', 'Check pockets.', 'Spray any stains.'] : ['Wash it.', 'Dry it. Empty the lint screen.', 'Dump it in the clean basket. Hang only what wrinkles.', 'Swap the baskets.'];
-  MailApp.sendEmail({
-    to: to, name: SITE_NAME, subject: when + ' is laundry day for ' + who,
-    body: when + ' is laundry day for ' + who + '.\n\n' + steps.join('\n') + '\n\nCheck it off: ' + board + '\n\nStop these emails: ' + stop,
-    htmlBody: '<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;color:#12235A">' +
-      '<div style="background:#D3EAFB;padding:24px;border-radius:12px"><h1 style="margin:0 0 12px;font-size:24px">' + when + ': ' + esc_(who) + '</h1>' +
-      '<ol style="font-size:16px;line-height:1.7;padding-left:22px;margin:0 0 20px"><li>' + steps.join('</li><li>') + '</li></ol>' +
-      '<a href="' + esc_(board) + '" style="background:#FFD02E;color:#12235A;font-weight:bold;text-decoration:none;padding:12px 20px;border-radius:8px;display:inline-block">Open our laundry board</a></div>' +
-      '<p style="font-size:13px;color:#4A5A85">You asked for this on ' + esc_(site) + '. <a href="' + esc_(stop) + '" style="color:#4A5A85">Stop these emails</a></p></div>'
-  });
-}
-
-function sendSampleReminder() {
-  var me = Session.getEffectiveUser().getEmail();
-  if (!siteUrl_()) { book_().toast('First type your website address on the Settings tab.', SITE_NAME, 8); return; }
-  sendReminder_(me, ['Kid 1'], false, 'sample');
-  book_().toast('Sample sent to ' + me, SITE_NAME, 6);
-}
-
-function tidy_(now) {
+/** Keeps the Activity tab from growing forever. */
+function tidy_() {
   var sh = book_().getSheetByName(T.act), keep = 20000, extra = sh.getLastRow() - 1 - keep;
   if (extra > 0) sh.deleteRows(2, extra);
 }
@@ -886,7 +823,6 @@ function testEverything() {
     var gone = Object.keys(T).map(function (k) { return T[k]; }).filter(function (n) { return !ss.getSheetByName(n); });
     return gone.length ? 'Missing: ' + gone.join(', ') + '. Run Set up everything.' : true;
   });
-  check('Automatic jobs are on', function () { return ScriptApp.getProjectTriggers().length >= 2 ? true : 'Run Set up everything.'; });
   check('Products are ready for the website', function () { CacheService.getScriptCache().remove('products'); return readProducts_().length ? true : 'Tick Show on at least one product.'; });
   check('A family can save, check off a load and delete', function () {
     var a = addFamily_(cleanPlan_({ baskets: [{ id: 'test', name: 'Test', kind: 'kid', days: [0] }] }), {});
@@ -895,8 +831,8 @@ function testEverything() {
     var d = handle_({ action: 'delete', code: a.code });
     return b.ok && d.ok && countDone_(b.ticks) === 1 ? true : 'Saving did not work. Run Set up everything, then test again.';
   });
-  check('Website address is filled in', function () { return siteUrl_() ? true : 'Type it on the Settings tab. Reminder emails wait for this.'; });
-  check('Emails left to send today: ' + MailApp.getRemainingDailyQuota(), function () { return mailLeft_() > 0 ? true : 'None left today. It resets tomorrow.'; });
+  check('Website address is filled in', function () { return siteUrl_() ? true : 'Type it on the Settings tab. Family links need it.'; });
+  if (typeof checkReminders_ === 'function') check('Email reminders are on', checkReminders_);
   var sh = ss.getSheetByName(T.start);
   if (!sh) { ss.toast('Run Set up everything first.', SITE_NAME, 8); return; }
   sh.getRange(16, 2, 12, 3).clearContent();
@@ -978,5 +914,5 @@ function siteUrl_() {
   return u.split(/[?#]/)[0].replace(/\/?$/, '/').replace(/\.html\/$/, '.html');
 }
 function canCreate_() { return String(setting_(8)).toLowerCase() !== 'off'; }
-function remindersReady_() { return !!siteUrl_() && String(setting_(6)).toLowerCase() !== 'off'; }
-function mailLeft_() { return MailApp.getRemainingDailyQuota() - (Number(setting_(7)) || 0); }
+function remindersReady_() { return typeof apiRemind_ === 'function' && !!siteUrl_() && String(setting_(6)).toLowerCase() !== 'off'; }
+
