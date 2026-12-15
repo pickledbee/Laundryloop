@@ -24,8 +24,8 @@ var T = {
   hist: 'Week History', prod: 'Products', insta: 'Instagram Posts', set: 'Settings', fam: 'Families', act: 'Activity'
 };
 var FAM_HEAD = ['Family code', 'Created', 'Last active', 'Baskets', 'Loads finished', 'Version', 'Plan (do not edit)', 'Check marks (do not edit)',
-  'Reminder email', 'Reminder status', 'Reminder hour', 'Time zone', 'Last reminder sent', 'Stop key'];
-var F = { code: 0, created: 1, active: 2, baskets: 3, loads: 4, rev: 5, plan: 6, ticks: 7, email: 8, status: 9, hour: 10, tz: 11, sent: 12, stop: 13 };
+  'Reminder email', 'Reminder status', 'Reminder hour', 'Time zone', 'Last reminder sent', 'Stop key', 'Login email', 'Login salt (do not edit)', 'Password, scrambled (do not edit)'];
+var F = { code: 0, created: 1, active: 2, baskets: 3, loads: 4, rev: 5, plan: 6, ticks: 7, email: 8, status: 9, hour: 10, tz: 11, sent: 12, stop: 13, login: 14, salt: 15, hash: 16 };
 var DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 var PRODUCTS = [
@@ -197,6 +197,7 @@ function onOpen() {
   var menu = SpreadsheetApp.getUi().createMenu('Laundry Loop')
     .addItem('Set up everything', 'setupEverything')
     .addItem('Make private links for new families', 'makeFamilyLinks')
+    .addItem('Reset the password for the selected family', 'resetFamilyPassword')
     .addItem('Test everything', 'testEverything')
     .addSeparator()
     .addItem('Save this week and start a new one', 'startNewWeek');
@@ -210,7 +211,10 @@ function onOpen() {
 function setupEverything() {
   var ss = book_();
   ss.setSpreadsheetTimeZone(TIME_ZONE);
+  var props = PropertiesService.getDocumentProperties(), old = ss.getSheetByName(T.start);
+  if (old && props.getProperty('guide') !== '2' && props.getProperty('tab_' + T.start) === String(old.getSheetId()) && ss.getSheetByName(T.fam)) ss.deleteSheet(old);
   buildTab_(ss, T.start, buildStart_);
+  props.setProperty('guide', '2');
   buildTab_(ss, T.give, buildGive_);
   buildTab_(ss, T.dash, buildDashboard_);
   buildTab_(ss, T.track, buildTracker_);
@@ -221,6 +225,8 @@ function setupEverything() {
   buildTab_(ss, T.set, buildSettings_);
   buildTab_(ss, T.fam, buildFamilies_);
   buildTab_(ss, T.act, buildActivity_);
+
+  famHeaders_(ss.getSheetByName(T.fam)); // adds the login columns to a Sheet made before logins existed
 
   // Dashboard formulas point at tabs made after it, so write them last.
   fillDashboard_(ss.getSheetByName(T.dash));
@@ -290,10 +296,11 @@ function buildStart_(sh) {
     ['3', 'Turn the website on', 'In the same repository click Settings > Pages (left side). Under Branch pick main, then click Save. Wait about two minutes and refresh. Your website address appears at the top.'],
     ['4', 'Connect your domain (when you have one)', 'On the same Pages screen type your domain in Custom domain and click Save. At Namecheap open Domain List > Manage > Advanced DNS. Delete the old parking records. Add four A Records, Host @, with values 185.199.108.153, 185.199.109.153, 185.199.110.153 and 185.199.111.153. Add one CNAME Record, Host www, value pickledbee.github.io. When GitHub shows the check mark, tick Enforce HTTPS.'],
     ['5', 'Update your website address', 'Open the Settings tab. If you connected a domain, replace the website address there BEFORE you hand out family links.'],
-    ['6', 'Give a family their private board', 'Open the Give to Families tab. Type a family name and the people in it. Click Laundry Loop > Make private links for new families. Send each family the link from their own row.'],
+    ['6', 'Invite families', 'Send everyone the same website address. Each family makes its own login there and sees only its own board. You do not have to do anything in this Sheet.'],
     ['7', 'Test it', 'In the menu above click Laundry Loop > Test everything. The results show up below.'],
     ['!', 'If you ever change the script', 'Click Deploy > Manage deployments > the pencil > Version: New version > Deploy. Your link stays the same. Do not click New deployment again, because that makes a different link.'],
-    ['!', 'Keep this Sheet private', 'It holds family plans and reminder emails from your visitors. Do not share it.']
+    ['!', 'A family forgot their password', 'Open the Families tab, click anywhere in their row (look for their login email), then click Laundry Loop > Reset the password for the selected family. Send the new password to that same email address, so only the real owner gets it.'],
+    ['!', 'Keep this Sheet private', 'It holds family plans and login emails from your visitors. Do not share it. Passwords are scrambled, so nobody can read them here, including you.']
   ];
   sh.getRange(4, 2, 1, 4).setValues([['Step', 'What', 'How', 'Done']]);
   head_(sh.getRange(4, 2, 1, 4));
@@ -302,9 +309,9 @@ function buildStart_(sh) {
   sh.getRange(5, 3, rows.length, 1).setFontWeight('bold');
   sh.getRange(5, 2, rows.length, 1).setHorizontalAlignment('center').setFontWeight('bold');
   sh.getRange(5, 5, 7, 1).insertCheckboxes().setHorizontalAlignment('center');
-  sh.getRange(12, 2, 2, 4).setBackground('#FFF3C4');
-  sh.getRange(15, 2).setValue('Test results').setFontWeight('bold').setFontColor(C.ink);
-  sh.getRange(16, 2).setValue('Not run yet. Click Laundry Loop > Test everything.').setFontColor(C.ink);
+  sh.getRange(12, 2, 3, 4).setBackground('#FFF3C4');
+  sh.getRange(16, 2).setValue('Test results').setFontWeight('bold').setFontColor(C.ink);
+  sh.getRange(17, 2).setValue('Not run yet. Click Laundry Loop > Test everything.').setFontColor(C.ink);
   sh.setTabColor(C.sun);
 }
 
@@ -529,8 +536,7 @@ function buildSettings_(sh) {
 }
 
 function buildFamilies_(sh) {
-  sh.getRange(1, 1, 1, FAM_HEAD.length).setValues([FAM_HEAD]);
-  head_(sh.getRange(1, 1, 1, FAM_HEAD.length));
+  famHeaders_(sh);
   sh.getRange(1, 1, sh.getMaxRows(), 1).setNumberFormat('@');
   sh.getRange(2, F.sent + 1, sh.getMaxRows() - 1, 1).setNumberFormat('@');
   sh.getRange(1, F.plan + 1, sh.getMaxRows(), 2).setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);
@@ -538,6 +544,13 @@ function buildFamilies_(sh) {
   sh.setColumnWidth(F.email + 1, 220);
   sh.setFrozenRows(1);
   sh.setTabColor('#8A97B8');
+}
+
+function famHeaders_(sh) {
+  sh.getRange(1, 1, 1, FAM_HEAD.length).setValues([FAM_HEAD]);
+  head_(sh.getRange(1, 1, 1, FAM_HEAD.length));
+  sh.getRange(2, F.login + 1, sh.getMaxRows() - 1, 3).setNumberFormat('@').setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);
+  sh.setColumnWidth(F.login + 1, 220);
 }
 
 function buildActivity_(sh) {
@@ -637,7 +650,7 @@ function startNewWeek(week) {
 
 function doGet(e) {
   var a = e && e.parameter && e.parameter.action;
-  if (a === 'products') return json_({ ok: true, products: readProducts_(), canCreate: canCreate_() });
+  if (a === 'products') return json_({ ok: true, products: readProducts_(), canCreate: canCreate_(), login: true });
   return json_({ ok: true, app: SITE_NAME, message: 'The script is working.' });
 }
 
@@ -663,6 +676,9 @@ function handle_(q) {
   try {
     switch (q.action) {
       case 'create': return apiCreate_(q);
+      case 'signup': return apiSignup_(q);
+      case 'login': return apiLogin_(q);
+      case 'setlogin': return apiSetLogin_(q);
       case 'sync': return apiSync_(q);
       case 'remind': return remindersReady_() ? apiRemind_(q) : { ok: false, error: 'Email reminders are not switched on yet. Use the calendar button instead.' };
       case 'confirm': return apiConfirm_(q);
@@ -691,6 +707,93 @@ function apiCreate_(q) {
   return state_(addFamily_(plan, cleanTicks_(q.ticks)));
 }
 
+/* ---------- FAMILY LOGINS ---------- */
+
+/** A new family makes a login on the website. Their plan is saved to their own board. */
+function apiSignup_(q) {
+  var bad = loginProblem_(q.email, q.password);
+  if (bad) return { ok: false, error: bad };
+  if (findLogin_(q.email)) return { ok: false, error: 'That email already has a login. Choose Log in instead.' };
+  var made = apiCreate_(q);
+  if (!made.ok) return made;
+  var f = findFamily_(made.code);
+  setLogin_(f, q.email, q.password);
+  return state_(f);
+}
+
+function apiLogin_(q) {
+  var email = email_(q.email), wrong = { ok: false, error: 'That email and password do not match. Check both and try again.' };
+  var key = 'login_' + hash_(email);
+  if (!allow_(key, 10, 900)) return { ok: false, error: 'Too many tries. Wait 15 minutes, then try again.' };
+  if (!allow_('login_all', 600, 900)) return { ok: false, error: 'Busy right now. Try again in 15 minutes.' };
+  var f = findLogin_(email), good = passwordOk_(f, q.password);
+  if (!good) return wrong;
+  CacheService.getScriptCache().remove('n_' + key);
+  return state_(f);
+}
+
+/** Adds a login to a board opened from a private link, or changes the email or password of one that has it. */
+function apiSetLogin_(q) {
+  var f = findFamily_(q.code);
+  if (!f) return missing_();
+  var bad = loginProblem_(q.email, q.password);
+  if (bad) return { ok: false, error: bad };
+  if (f.row[F.login]) {
+    if (!allow_('change_' + f.code, 10, 900)) return { ok: false, error: 'Too many tries. Wait 15 minutes, then try again.' };
+    if (!passwordOk_(f, q.current)) return { ok: false, error: 'The current password is not right. Check it and try again.' };
+  }
+  var other = findLogin_(q.email);
+  if (other && other.code !== f.code) return { ok: false, error: 'That email already has a login for another board.' };
+  setLogin_(f, q.email, q.password);
+  return state_(f);
+}
+
+/** Menu: click a family's row on the Families tab first. */
+function resetFamilyPassword() {
+  var ss = book_(), sh = ss.getActiveSheet(), row = sh.getActiveRange() ? sh.getActiveRange().getRow() : 0;
+  var f = sh.getName() === T.fam && row > 1 ? findFamily_(sh.getRange(row, 1).getValue()) : null;
+  if (!f || !f.row[F.login]) { ss.toast('Open the Families tab and click in the row of a family that has a login email.', SITE_NAME, 10); return; }
+  var temp = 'laundry-' + digits_(8);
+  setLogin_(f, f.row[F.login], temp);
+  CacheService.getScriptCache().remove('n_login_' + hash_(f.row[F.login]));
+  ss.toast('New password for ' + f.row[F.login] + ':   ' + temp + '   Write it down now. It is not saved anywhere.', 'Password reset', -1);
+}
+
+function email_(s) { return String(s || '').trim().toLowerCase(); }
+function loginProblem_(email, password) {
+  email = email_(email);
+  if (email.length > 120 || !/^[a-z0-9][^\s@,;<>"']*@[^\s@,;<>"']+\.[a-z]{2,}$/.test(email)) return 'Check the email address and try again.';
+  if (typeof password !== 'string' || password.length < 8) return 'Use a password with at least 8 characters.';
+  return password.length > 100 ? 'Use a password with 100 characters or fewer.' : '';
+}
+function findLogin_(email) {
+  email = email_(email);
+  var sh = book_().getSheetByName(T.fam), last = sh.getLastRow();
+  if (!email || last < 2) return null;
+  var list = sh.getRange(2, F.login + 1, last - 1, 1).getValues();
+  for (var i = 0; i < list.length; i++) if (email_(list[i][0]) === email) return findFamily_(sh.getRange(i + 2, 1).getValue());
+  return null;
+}
+function setLogin_(f, email, password) {
+  f.row[F.login] = email_(email);
+  f.row[F.salt] = 's' + Utilities.getUuid().replace(/-/g, '');
+  f.row[F.hash] = scramble_(password, f.row[F.salt]);
+  saveFamily_(f);
+}
+function passwordOk_(f, password) {
+  // Does the same work when there is no such family, so a guesser learns nothing from the timing.
+  var got = scramble_(String(password || '').slice(0, 100), f && f.row[F.salt] ? String(f.row[F.salt]) : 'none');
+  return !!(f && f.row[F.hash]) && got === String(f.row[F.hash]);
+}
+/** One-way scramble. The extra secret lives in the script, not in the Sheet. */
+function scramble_(password, salt) {
+  var props = PropertiesService.getScriptProperties(), secret = props.getProperty('secret');
+  if (!secret) { secret = Utilities.getUuid() + Utilities.getUuid(); props.setProperty('secret', secret); }
+  var h = Utilities.base64Encode(Utilities.computeHmacSha256Signature(password, secret + salt, Utilities.Charset.UTF_8));
+  for (var i = 0; i < 200; i++) h = Utilities.base64Encode(Utilities.computeHmacSha256Signature(h, secret + salt));
+  return 'h:' + h;
+}
+
 function addFamily_(plan, ticks) {
   tidy_();
   var sh = book_().getSheetByName(T.fam), code;
@@ -699,7 +802,8 @@ function addFamily_(plan, ticks) {
   row[F.code] = code; row[F.created] = now; row[F.active] = now; row[F.baskets] = plan.baskets.length;
   row[F.loads] = countDone_(ticks); row[F.rev] = 1; row[F.plan] = JSON.stringify(plan); row[F.ticks] = JSON.stringify(ticks);
   row[F.email] = ''; row[F.status] = 'off'; row[F.hour] = ''; row[F.tz] = ''; row[F.sent] = '';
-  row[F.stop] = Utilities.getUuid().replace(/-/g, '');
+  row[F.stop] = 'k' + Utilities.getUuid().replace(/-/g, '');
+  row[F.login] = ''; row[F.salt] = ''; row[F.hash] = '';
   sh.appendRow(row);
   log_('new family', plan.baskets.length + ' baskets');
   return findFamily_(code);
@@ -765,7 +869,7 @@ function apiDelete_(q) {
 
 function state_(f) {
   return {
-    ok: true, code: f.code, rev: Number(f.row[F.rev]), plan: parse_(f.row[F.plan], { baskets: [] }), ticks: parse_(f.row[F.ticks], {}),
+    ok: true, code: f.code, rev: Number(f.row[F.rev]), plan: parse_(f.row[F.plan], { baskets: [] }), ticks: parse_(f.row[F.ticks], {}), login: mask_(f.row[F.login]),
     reminder: { on: f.row[F.status] === 'on', email: mask_(f.row[F.email]), hour: Number(f.row[F.hour]) || 0, ready: remindersReady_() }
   };
 }
@@ -835,9 +939,9 @@ function testEverything() {
   if (typeof checkReminders_ === 'function') check('Email reminders are on', checkReminders_);
   var sh = ss.getSheetByName(T.start);
   if (!sh) { ss.toast('Run Set up everything first.', SITE_NAME, 8); return; }
-  sh.getRange(16, 2, 12, 3).clearContent();
-  sh.getRange(16, 2, out.length, 3).setValues(out).setFontColor(C.ink).setWrap(true);
-  out.forEach(function (r, i) { sh.getRange(16 + i, 2).setFontWeight('bold').setHorizontalAlignment('center').setBackground(r[0] === 'OK' ? C.green : '#FFD9D6'); });
+  sh.getRange(17, 2, 12, 3).clearContent();
+  sh.getRange(17, 2, out.length, 3).setValues(out).setFontColor(C.ink).setWrap(true);
+  out.forEach(function (r, i) { sh.getRange(17 + i, 2).setFontWeight('bold').setHorizontalAlignment('center').setBackground(r[0] === 'OK' ? C.green : '#FFD9D6'); });
   ss.setActiveSheet(sh);
   ss.toast(out.every(function (r) { return r[0] === 'OK'; }) ? 'Everything works.' : 'Some things need fixing. See Start Here.', SITE_NAME, 8);
 }

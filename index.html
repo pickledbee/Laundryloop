@@ -45,7 +45,7 @@ button,input,select{font:inherit;color:inherit}
 .btn[disabled]{opacity:.55;cursor:wait}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .link{background:none;border:0;padding:10px 0;min-height:44px;text-decoration:underline;font-weight:600;color:var(--blue);cursor:pointer}
-input[type=text],input[type=email],input[type=time],select{min-height:46px;border:2px solid var(--line);border-radius:8px;background:#fff;padding:8px 12px;width:100%}
+input[type=text],input[type=email],input[type=password],input[type=time],select{min-height:46px;border:2px solid var(--line);border-radius:8px;background:#fff;padding:8px 12px;width:100%}
 input:focus,select:focus{border-color:var(--blue)}
 label{font-weight:600}
 .msg{font-weight:600;min-height:1.6em;margin-top:10px}
@@ -110,8 +110,9 @@ nav a:hover{text-decoration:underline}
 .sw{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);padding:0;cursor:pointer;position:relative}
 .sw[aria-checked=true]{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--ink)}
 .lab{font-weight:600;display:block;margin-bottom:6px}
+.chips.pick .chip span{padding:0 18px!important}
 #calBtn,#openCode{white-space:nowrap;flex:none}
-@media (max-width:480px){.chips{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.chip span{min-width:0;padding:0}}
+@media (max-width:480px){.chips:not(.pick){display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.chip span{min-width:0;padding:0}}
 @media (min-width:860px){
  .person{grid-template-columns:1.1fr 1.25fr;column-gap:40px}
  .tagcols{grid-template-columns:1.6fr 1fr}
@@ -198,7 +199,7 @@ footer a{color:var(--sun)}
 <body>
 <header><div class="wrap">
  <a class="brand" href="#top">Laundry Loop</a>
- <nav aria-label="Main"><a href="#plan">Plan</a><a href="#print-it">Print</a><a href="#shop">Shop</a><a href="#help">Help</a></nav>
+ <nav aria-label="Main"><a href="#plan">Plan</a><a href="#print-it">Print</a><a href="#shop">Shop</a><a href="#family" id="navLog" hidden>Log in</a></nav>
 </div></header>
 
 <main>
@@ -206,7 +207,7 @@ footer a{color:var(--sun)}
  <div class="wrap">
   <h1 id="heroTitle">Stop folding your kids' laundry.</h1>
   <p class="lead" id="heroSub">Give everyone their own wash day, two baskets and one kind of sock. Nothing to sort, nothing to match, almost nothing to put away.</p>
-  <div class="row" style="margin-top:22px"><a class="btn" id="heroBtn" href="#plan">Make our laundry week</a></div>
+  <div class="row" style="margin-top:22px"><a class="btn" id="heroBtn" href="#plan">Make our laundry week</a><a class="btn plain" id="heroLog" href="#family" hidden>Log in</a></div>
  </div>
  <div class="ropebox">
   <svg class="rope" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 6Q500 22 1000 6" fill="none" stroke="#12235A" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>
@@ -326,19 +327,43 @@ footer a{color:var(--sun)}
   <h2 id="famHead">Keep everyone on the same page</h2>
   <div class="cols" style="margin-top:26px;gap:24px">
    <div class="panel" id="sharePanel" hidden>
-    <h3 id="shareTitle">Your private family link</h3>
+    <h3 id="shareTitle">Your family login</h3>
     <div id="noCode" style="display:grid;gap:14px">
-     <p>Get one link for the whole family. Anyone who opens it sees the same board, and a load checked off on one phone shows up on the others.</p>
-     <button class="btn" id="makeCode" type="button">Make our private link</button>
-     <label for="codeIn">Already have a family code?</label>
-     <div class="row" style="flex-wrap:nowrap"><input type="text" id="codeIn" placeholder="SOCK-XXXX-XXXX" maxlength="20" autocapitalize="characters" autocomplete="off"><button class="btn plain" id="openCode" type="button">Open</button></div>
+     <p id="loginSoon">Family logins are being switched on. Check back soon.</p>
+     <div id="loginBox" hidden style="display:grid;gap:14px">
+      <div class="chips pick" role="radiogroup" aria-label="Log in or sign up">
+       <label class="chip"><input type="radio" name="mode" value="new" checked><span>New here</span></label>
+       <label class="chip"><input type="radio" name="mode" value="old"><span>Log in</span></label>
+      </div>
+      <p id="modeSay"></p>
+      <form id="logForm" style="display:grid;gap:12px">
+       <div><label class="lab" for="lEmail">Email</label><input type="email" id="lEmail" name="email" autocomplete="username" maxlength="120" required></div>
+       <div><label class="lab" for="lPass">Password (8 characters or more)</label><input type="password" id="lPass" name="password" autocomplete="new-password" maxlength="100" required></div>
+       <label class="have"><input type="checkbox" id="lShow">Show password</label>
+       <button class="btn" id="lGo" type="submit">Create our login</button>
+      </form>
+     </div>
+     <details><summary>Have a private link or family code?</summary>
+      <label class="lab" for="codeIn">Paste it here</label>
+      <div class="row" style="flex-wrap:nowrap"><input type="text" id="codeIn" placeholder="SOCK-XXXX-XXXX" maxlength="200" autocapitalize="characters" autocomplete="off"><button class="btn plain" id="openCode" type="button">Open</button></div>
+     </details>
     </div>
     <div id="hasCode" hidden style="display:grid;gap:14px">
-     <p>Only people with this link can open your board. Share it just with your household.</p>
-     <div class="linkbox" id="famLink"></div>
-     <div class="row"><button class="btn" id="shareLink" type="button">Send the link</button><button class="btn plain" id="copyLink" type="button">Copy the link</button></div>
+     <p id="loginSay"></p>
      <p id="syncSay" role="status"></p>
-     <div class="row"><button class="link" id="leave" type="button">Remove from this phone</button><button class="link" id="wipe" type="button">Delete this board for everyone</button></div>
+     <details id="setBox"><summary id="setSum">Change email or password</summary>
+      <form id="setForm" style="display:grid;gap:12px;padding-bottom:18px">
+       <div id="curBox"><label class="lab" for="sCur">Current password</label><input type="password" id="sCur" autocomplete="current-password" maxlength="100"></div>
+       <div><label class="lab" for="sEmail">Email</label><input type="email" id="sEmail" autocomplete="username" maxlength="120" required></div>
+       <div><label class="lab" for="sPass">New password (8 characters or more)</label><input type="password" id="sPass" autocomplete="new-password" maxlength="100" required></div>
+       <button class="btn" id="sGo" type="submit">Save login</button>
+      </form></details>
+     <details><summary>Let kids in without the password</summary>
+      <p>Send this link to your own household. Anyone who has it can open and change your board.</p>
+      <div class="linkbox" id="famLink"></div>
+      <div class="row" style="margin:14px 0 18px"><button class="btn" id="shareLink" type="button">Send the link</button><button class="btn plain" id="copyLink" type="button">Copy the link</button></div>
+     </details>
+     <div class="row"><button class="btn plain" id="leave" type="button">Log out on this device</button><button class="link" id="wipe" type="button">Delete this board for everyone</button></div>
     </div>
     <p class="msg" id="shareMsg" role="status"></p>
    </div>
@@ -373,13 +398,15 @@ footer a{color:var(--sun)}
   <details><summary>We use a laundromat.</summary><p>Keep the two baskets and the one-sock rule. Use one washer per person on the same trip, and you still never sort or match. Put everyone on the same day in the plan.</p></details>
   <details><summary>What about a baby or a toddler?</summary><p>Treat them like everyone else with their own baskets and day. Put tiny socks in a mesh bag, and follow the care label on sleepwear.</p></details>
   <details><summary>I actually like folding.</summary><p>Then fold your own. Your day, your basket, your rules. The kids can stay no-fold.</p></details>
-  <details><summary>Who can see our plan?</summary><p>Without a family link, it stays in this browser on this device. If you use a private family link, the plan is saved in the site owner's private Google Sheet so your phones can share it, and the owner can see it there. Use nicknames if you like. "Delete this board for everyone" removes it. If you turn on email reminders, your address is used only for those and is erased when you turn them off.</p></details>
+  <details><summary>We forgot our password.</summary><p>Ask the person who runs this site to reset it. Anyone in your house who is still logged in can keep using the board in the meantime.</p></details>
+  <details><summary>Who can see our plan?</summary><p>Without a login, it stays in this browser on this device. If you make a login, your email and plan are saved in the site owner's private Google Sheet so your phones can share them, and the owner can see them there. Your password is scrambled first, so nobody can read it. Pick one you don't use anywhere else. Use nicknames if you like. "Delete this board for everyone" removes it. If you turn on email reminders, your address is used only for those and is erased when you turn them off.</p></details>
  </div>
 </section>
 </main>
 
 <footer><div class="wrap">
  <p>As an Amazon Associate I earn from qualifying purchases. Links to Amazon are paid links, and they cost you nothing extra.</p>
+ <p><button class="btn" id="tell" type="button">Share this site with another family</button></p>
  <p>The No-Fold Laundry Loop. <a href="#faq">What we save and who can see it</a></p>
 </div></footer>
 <div id="toast" role="status" hidden></div>
@@ -405,7 +432,7 @@ function rid(){return Math.random().toString(36).slice(2,9)}
 function starter(){return{title:'',washDays:[0,1,2,3,4],setup:[],have:[],baskets:[
  {id:'b0',name:'Kid 1',kind:'kid',days:[0],sock:'black',hang:'school shirts'},{id:'b1',name:'Kid 2',kind:'kid',days:[1],sock:'red',hang:''},{id:'b2',name:'Kid 3',kind:'kid',days:[2],sock:'green',hang:'dresses'},
  {id:'b3',name:'Parents',kind:'adult',days:[3],sock:'navy',hang:'button-downs and slacks'},{id:'b4',name:'Towels & bedding',kind:'linens',days:[4],sock:'',hang:''}]}}
-function fresh(){return{plan:starter(),ticks:{},saved:false,code:'',rev:0,dirty:false,ops:[],reminder:null,since:'',timer:0,calTime:'07:00'}}
+function fresh(){return{plan:starter(),ticks:{},saved:false,code:'',rev:0,dirty:false,ops:[],reminder:null,login:'',since:'',timer:0,calTime:'07:00'}}
 var S=fresh();
 try{var old=JSON.parse(localStorage.getItem(KEY));if(old&&old.plan&&Array.isArray(old.plan.baskets))S=Object.assign(fresh(),old)}catch(e){}
 function keep(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -615,9 +642,9 @@ setInterval(function(){if(S.timer)drawClock();if(iso(new Date())!==shown){shown=
 /* connection to the Google Sheet */
 function api(q){return fetch(API_URL,{method:'POST',body:JSON.stringify(q)}).then(function(r){return r.json()})}
 function event_(w,d){if(!API_URL)return;try{fetch(API_URL,{method:'POST',keepalive:true,body:JSON.stringify({action:'event',what:w,detail:d||''})}).catch(function(){})}catch(e){}}
-var busy=false,again=false,canCreate=true;
+var busy=false,again=false,canCreate=true,canLogin=false;
 function adopt(r,usedPlan){
- S.code=r.code;S.rev=r.rev;S.reminder=r.reminder;S.saved=true;S.since=S.since||iso(new Date());S.ticks=r.ticks||{};
+ S.code=r.code;S.rev=r.rev;S.reminder=r.reminder;S.login=r.login||'';S.saved=true;S.since=S.since||iso(new Date());S.ticks=r.ticks||{};
  S.ops.forEach(function(o){var d=S.ticks[o.date]||(S.ticks[o.date]={}),v=d[o.id]||0;d[o.id]=o.on?v|1<<o.step:v&~(1<<o.step)});
  if(!S.dirty){var diff=JSON.stringify(r.plan)!==JSON.stringify(S.plan);S.plan=r.plan;
   if(diff&&!($('plan').contains(document.activeElement)&&/INPUT|SELECT/.test(document.activeElement.tagName)))drawPlan()}
@@ -627,7 +654,7 @@ function sync(){
  busy=true;var code=S.code,n=S.ops.length,send=S.dirty;S.dirty=false;
  return api({action:'sync',code:code,rev:S.rev,ops:S.ops.slice(0,300),plan:send?S.plan:undefined}).then(function(r){
   if(S.code!==code)return;
-  if(!r.ok){if(r.missing){S.code='';S.ops=[];S.reminder=null;keep();drawFamily();say('shareMsg','That family board was deleted. Your plan is still on this phone.',true)}else{if(send)S.dirty=true;$('syncSay').textContent=r.error}return}
+  if(!r.ok){if(r.missing){S.code='';S.ops=[];S.reminder=null;keep();drawFamily();say('shareMsg','This family board was deleted. Your plan is still on this phone.',true)}else{if(send)S.dirty=true;$('syncSay').textContent=r.error}return}
   S.ops.splice(0,Math.min(n,300));if(r.conflict){S.dirty=false;toast('Someone else just changed the plan. Showing their version.')}
   adopt(r);if(r.conflict)drawPlan();drawAll();$('syncSay').textContent='Up to date on every phone.';
  }).catch(function(){if(S.code===code&&send)S.dirty=true;$('syncSay').textContent='No connection. Your changes are safe here and will be sent later.'})
@@ -636,12 +663,28 @@ function drawAll(){drawWeek();drawToday();drawShop();drawSetup();loads();drawFam
 function famUrl(){return location.origin+location.pathname+'#family='+S.code}
 function drawFamily(){
  var on=!!API_URL;$('sharePanel').hidden=!on;$('noCode').style.display=S.code?'none':'grid';$('hasCode').hidden=!S.code;$('hasCode').style.display=S.code?'grid':'none';
- $('makeCode').hidden=!canCreate;if(S.code)$('famLink').textContent=famUrl();
+ $('loginSoon').hidden=canLogin;$('loginBox').hidden=!canLogin;$('loginBox').style.display=canLogin?'grid':'none';
+ $('navLog').hidden=!on||!(canLogin||S.code);$('navLog').textContent=S.code?'Account':'Log in';$('heroLog').hidden=!on||!canLogin||!!S.code;
+ if(!canCreate&&canLogin){document.querySelector('.pick').hidden=true;document.querySelector('[name=mode][value=old]').checked=true}
+ $('shareTitle').textContent=S.code?'Your family account':'Your family login';
+ if(S.code){$('famLink').textContent=famUrl();$('loginSay').textContent=S.login?'Logged in as '+S.login+'. Use the same email and password on every phone.':'This board has no login yet. Add one so you can get back in from any phone.';$('setSum').textContent=S.login?'Change email or password':'Add a login';$('curBox').hidden=!S.login;$('setBox').hidden=!canLogin}
+ mode();
  var r=S.reminder;$('mailBox').hidden=!(on&&S.code&&r&&(r.ready||r.on));$('mailBox').style.display=$('mailBox').hidden?'none':'grid';
  if(r){$('mailOff').style.display=r.on?'none':'grid';$('mailOn').hidden=!r.on;if(r.on)$('mailSay').textContent='On for '+r.email+', '+(r.hour>12?r.hour-12+' PM the night before':r.hour+' AM that morning')+'.'}}
 function work(btn,msgId,q,ok){btn.disabled=true;say(msgId,'One moment...');return api(q).then(function(r){if(!r.ok)return say(msgId,r.error,true);say(msgId,'');ok(r)}).catch(function(){say(msgId,'No connection. Check your internet and try again.',true)}).then(function(){btn.disabled=false})}
-$('makeCode').onclick=function(){var none=S.plan.baskets.filter(function(b){return!b.days.length});if(none.length)return say('shareMsg','Pick a wash day for '+none[0].name+' first.',true);
- work(this,'shareMsg',{action:'create',plan:S.plan,ticks:S.ticks},function(r){S.ops=[];S.dirty=false;adopt(r);drawAll();toast('Your private link is ready.')})};
+function isNew(){return document.querySelector('[name=mode]:checked').value==='new'}
+function mode(){var n=isNew();$('modeSay').textContent=n?'One login for the whole household, set up by a grown-up. It saves the plan you made above.':'Opens your family board on this device.';$('lGo').textContent=n?'Create our login':'Log in';$('lPass').autocomplete=n?'new-password':'current-password'}
+document.querySelectorAll('[name=mode]').forEach(function(x){x.onchange=function(){say('shareMsg','');mode()}});
+$('heroLog').onclick=$('navLog').onclick=function(){if(!S.code){document.querySelector('[name=mode][value=old]').checked=true;mode()}};
+$('lShow').onchange=function(){$('lPass').type=this.checked?'text':'password'};
+$('logForm').onsubmit=function(e){e.preventDefault();
+ var n=isNew(),q={action:n?'signup':'login',email:$('lEmail').value,password:$('lPass').value};
+ if(n){if(q.password.length<8)return say('shareMsg','Use a password with at least 8 characters.',true);
+  var none=S.plan.baskets.filter(function(b){return!b.days.length});if(none.length)return say('shareMsg','Pick a wash day for '+none[0].name+' first.',true);q.plan=S.plan;q.ticks=S.ticks}
+ else if(S.saved&&!confirm('Log in? Your family board replaces the plan on this device.'))return;
+ work($('lGo'),'shareMsg',q,function(r){var t=S.timer,c=S.calTime;if(!n)S=fresh();S.timer=t;S.calTime=c;S.ops=[];S.dirty=false;adopt(r);$('lPass').value='';$('lShow').checked=false;$('lPass').type='password';drawPlan();drawAll();$(n?'family':'today').scrollIntoView();toast(n?'Your login is ready. Use it on every phone.':'Welcome back.')})};
+$('setForm').onsubmit=function(e){e.preventDefault();work($('sGo'),'shareMsg',{action:'setlogin',code:S.code,email:$('sEmail').value,password:$('sPass').value,current:$('sCur').value},function(r){S.login=r.login;keep();$('sPass').value=$('sCur').value='';$('setBox').open=false;drawFamily();toast('Login saved.')})};
+$('tell').onclick=function(){var u=location.origin+location.pathname;if(navigator.share)navigator.share({title:'The No-Fold Laundry Loop',text:'Free laundry planner for families. Make your own login.',url:u}).catch(function(){});else navigator.clipboard.writeText(u).then(function(){toast('Website address copied.')},function(){toast(u)})};
 function openBoard(code,btn){
  if(S.code===code)return sync();
  if(S.saved&&!confirm('Open this family board? It replaces the plan on this device.'))return;
@@ -650,7 +693,7 @@ function openBoard(code,btn){
 $('openCode').onclick=function(){var c=$('codeIn').value.trim().toUpperCase(),m=/FAMILY=([A-Z0-9-]+)/.exec(c);if(m)c=m[1];if(!c)return say('shareMsg','Type the code first.',true);openBoard(c,this)};
 $('copyLink').onclick=function(){navigator.clipboard.writeText(famUrl()).then(function(){toast('Link copied.')},function(){toast('Press and hold the link to copy it.')})};
 $('shareLink').onclick=function(){if(navigator.share)navigator.share({title:'Our laundry board',url:famUrl()}).catch(function(){});else $('copyLink').click()};
-$('leave').onclick=function(){if(!confirm('Remove this board from this phone? The family board stays, and your link still opens it.'))return;S=fresh();keep();drawPlan();drawAll();toast('Removed from this phone.')};
+$('leave').onclick=function(){if(!confirm(S.login?'Log out on this device?':'This board has no login. Without its link you cannot get back in. Log out anyway?'))return;S=fresh();keep();drawPlan();drawAll();toast('Logged out.')};
 $('wipe').onclick=function(){if(!confirm('Delete this board for everyone in the family? This cannot be undone.'))return;work(this,'shareMsg',{action:'delete',code:S.code},function(){S=fresh();keep();drawPlan();drawAll();toast('Deleted for everyone.')})};
 $('mailGo').onclick=function(){var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){}
  work(this,'mailMsg',{action:'remind',code:S.code,email:$('email').value,hour:+$('hour').value,tz:tz},function(){$('pinBox').hidden=false;say('mailMsg','Code sent. Check your email, and the spam folder too.');$('pin').focus()})};
@@ -663,7 +706,7 @@ addEventListener('hashchange',hash);
 drawPlan();drawAll();drawSwap();drawClock();
 try{var pc=JSON.parse(localStorage.getItem(KEY+'.shop'));if(pc&&pc.length){PRODUCTS=pc;drawShop()}}catch(e){}
 if(API_URL){
- fetch(API_URL+'?action=products').then(function(r){return r.json()}).then(function(r){if(!r.ok)return;canCreate=r.canCreate!==false;drawFamily();if(r.products&&r.products.length){PRODUCTS=r.products;try{localStorage.setItem(KEY+'.shop',JSON.stringify(PRODUCTS))}catch(e){}drawShop()}}).catch(function(){});
+ fetch(API_URL+'?action=products').then(function(r){return r.json()}).then(function(r){if(!r.ok)return;canCreate=r.canCreate!==false;canLogin=!!r.login;drawFamily();if(r.products&&r.products.length){PRODUCTS=r.products;try{localStorage.setItem(KEY+'.shop',JSON.stringify(PRODUCTS))}catch(e){}drawShop()}}).catch(function(){});
  try{if(!sessionStorage.getItem('seen')){sessionStorage.setItem('seen','1');event_('visit')}}catch(e){}
  var stop=new URLSearchParams(location.search).get('stop');
  if(stop){history.replaceState(null,'',location.pathname+location.hash);if(confirm('Stop laundry day emails?'))api({action:'stop',key:stop}).then(function(r){toast(r.ok?'Emails are off.':r.error);sync()}).catch(function(){toast('No connection. Open the link again in a minute.')})}
