@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+/* ------------------------------------------------------------------
+   PASTE YOUR GOOGLE APPS SCRIPT LINK BETWEEN THE TWO QUOTE MARKS BELOW
+   It starts with https://script.google.com/ and ends with /exec
+------------------------------------------------------------------- */
+var API_URL = "https://script.google.com/macros/s/AKfycbwW-uHU2r5u8Nv4tF_zqnXoiwq_TwyGgIp7a1JmNyDESJzBgTDYQqCsZH2EhXpjKrgm/exec";
+var AMAZON_TAG = "bumblepickleb-20";
+</script>
+<title>Laundry Loop: less sorting, less matching, less folding</title>
+<meta name="description" content="You've been doing too much laundry work. Laundry Loop is a simple family system that cuts out sorting, matching and everyday folding. Create your free plan.">
+<meta property="og:title" content="You've been doing too much laundry work.">
+<meta property="og:description" content="Less sorting. Less matching. Less folding. Create your free personalized family laundry plan.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#D3EAFB">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%23FFD02E'/%3E%3Cpath d='M18 8h14v18l-3 4-9 9c-3 3-8 2-10-1s-1-7 2-9l6-5z' fill='%231F4FD8' stroke='%2312235A' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#12235A;--sky:#D3EAFB;--sun:#FFD02E;--blue:#1F4FD8;--peg:#D93A32;--mute:#475582;--line:#B9CFE4;--pale:#F3F9FE;--ok:#CDEFD9;
+ --display:"Bagel Fat One","Arial Rounded MT Bold","Trebuchet MS",sans-serif;--body:Figtree,"Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+body{margin:0;font:400 17px/1.55 var(--body);color:var(--ink);background:#fff}
+[hidden]{display:none!important}
+h1,h2{font-family:var(--display);font-weight:400;line-height:1.04;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.5rem,8.6vw,5rem)}
+h2{font-size:clamp(1.9rem,5.4vw,3rem)}
+h3{font-size:1.15rem;line-height:1.3;margin:0}
+p{margin:0}
+a{color:var(--blue)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+section{padding:64px 0}
+.lead{font-size:1.12rem;max-width:58ch;margin-top:14px}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--peg);outline-offset:3px;border-radius:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 20px;border:2px solid var(--ink);border-radius:10px;background:var(--sun);color:var(--ink);font-weight:700;text-decoration:none;cursor:pointer;text-align:center}
+.btn:hover{background:#FFDD62}
+.btn.plain{background:#fff}.btn.plain:hover{background:var(--pale)}
+.btn[disabled]{opacity:.55;cursor:wait}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.link{background:none;border:0;padding:10px 0;min-height:44px;text-decoration:underline;font-weight:600;color:var(--blue);cursor:pointer}
+input[type=text],input[type=email],input[type=password],input[type=time],select{min-height:46px;border:2px solid var(--line);border-radius:8px;background:#fff;padding:8px 12px;width:100%}
+input:focus,select:focus{border-color:var(--blue)}
+label{font-weight:600}
+.msg{font-weight:600;min-height:1.6em;margin-top:10px}
+.msg.bad{color:#A8231C}
+
+header{position:sticky;top:0;z-index:5;background:var(--sky);border-bottom:2px solid var(--ink)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:60px}
+.brand{font-family:var(--display);font-size:1.25rem;color:var(--ink);text-decoration:none;white-space:nowrap}
+nav{display:flex;gap:4px}
+@media (max-width:379px){header .wrap{padding:0 12px;gap:4px}header .wrap nav{gap:0}header .wrap nav a{padding:10px 5px;font-size:.9rem}}
+nav a{color:var(--ink);font-weight:600;text-decoration:none;padding:10px 9px}
+nav a:hover{text-decoration:underline}
+
+/* hero: the week on a washing line */
+#top{background:var(--sky);padding:40px 0 0;overflow:hidden}
+.ropebox{position:relative;margin-top:34px;padding-bottom:30px}
+.rope{position:absolute;left:0;right:0;top:0;width:100%;height:34px}
+.week{position:relative;display:grid;grid-template-columns:repeat(7,1fr);max-width:1080px;margin:0 auto;padding:0 6px}
+.day{display:flex;flex-direction:column;align-items:center;min-width:0;text-align:center}
+.day .hang{height:88px;display:flex;justify-content:center;align-items:flex-start;gap:0;transform-origin:50% 0}
+.day svg{display:block;width:clamp(38px,7vw,76px);height:auto;transform-origin:50% 4px}
+.day.two svg{width:clamp(26px,5.2vw,54px)}
+.day b{font-size:.95rem;padding:2px 8px;border-radius:6px}
+.day.today b{background:var(--sun);border:2px solid var(--ink)}
+.day span{font-size:.8rem;line-height:1.25;max-width:100%;overflow-wrap:anywhere;padding:3px 2px 0;font-weight:500}
+@media (min-width:700px){.day span{font-size:.98rem}.day .hang{height:150px}}
+@media (prefers-reduced-motion:no-preference){
+ .day svg{animation:sway 2.6s ease-out 1}
+ .day:nth-child(even) svg{animation-delay:.12s}
+ @keyframes sway{0%{transform:rotate(16deg)}25%{transform:rotate(-11deg)}50%{transform:rotate(6deg)}75%{transform:rotate(-3deg)}100%{transform:none}}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* today: a sewn-in care label */
+#today{background:var(--blue);color:#fff}
+.tagcols{display:grid;gap:26px;margin-top:26px}
+.caretag{background:#fff;color:var(--ink);border-radius:4px;padding:12px}
+.caretag>div{border:2px dashed var(--line);border-radius:2px;padding:20px 18px}
+.caretag h3{font-family:var(--display);font-weight:400;font-size:1.7rem}
+.caretag .sub{color:var(--mute);margin:2px 0 10px}
+.step{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line);cursor:pointer;font-weight:400}
+.step input{flex:none;width:28px;height:28px;margin:0;accent-color:var(--blue)}
+.step strong{display:block}
+.step small{font-size:.95rem;color:var(--mute);display:block}
+.step input:checked+span strong{text-decoration:line-through}
+.donebar{background:var(--ok);padding:12px 14px;font-weight:700;margin-top:8px;border-radius:6px}
+.timer{display:grid;gap:12px;align-content:start}
+.clock{font-family:var(--display);font-size:3.4rem;line-height:1}
+.late{border-top:2px dashed rgba(255,255,255,.5);margin-top:26px;padding-top:18px}
+.late .btn{margin:10px 10px 0 0}
+
+/* planner */
+.chips{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:0}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.chip span{display:flex;align-items:center;justify-content:center;min-width:44px;height:44px;padding:0 10px;border:2px solid var(--line);border-radius:8px;font-weight:600;background:#fff}
+.chip input:checked+span{background:var(--blue);border-color:var(--blue);color:#fff}
+.chip input:focus-visible+span{outline:3px solid var(--peg);outline-offset:2px}
+.person{border-top:2px dashed var(--line);padding:22px 0;display:grid;gap:14px}
+.person .two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px}
+.swatches{display:flex;flex-wrap:wrap;gap:6px}
+.sw{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);padding:0;cursor:pointer;position:relative}
+.sw[aria-checked=true]{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--ink)}
+.lab{font-weight:600;display:block;margin-bottom:6px}
+.chips.pick .chip span{padding:0 18px!important}
+#calBtn,#openCode{white-space:nowrap;flex:none}
+@media (max-width:480px){.chips:not(.pick){display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.chip span{min-width:0;padding:0}}
+@media (min-width:860px){
+ .person{grid-template-columns:1.1fr 1.25fr;column-gap:40px}
+ .tagcols{grid-template-columns:1.6fr 1fr}
+}
+
+/* swap */
+#swap{background:var(--sky)}
+.swapbox{max-width:760px;margin:26px auto 0}
+.swapbox svg{width:100%;height:auto;display:block}
+.swapbox input{width:100%;accent-color:var(--blue);height:44px}
+.rules{display:grid;gap:26px;margin-top:28px}
+.steps5{margin:26px auto 0;max-width:760px;padding-left:1.5em;font-size:1.12rem;display:grid;gap:8px}
+.steps5 li::marker{font-weight:700;color:var(--blue)}
+.left{max-width:760px;margin:22px auto 0;background:#fff;border:2px dashed var(--line);border-radius:6px;padding:16px 18px}
+.fit{margin-top:40px;background:var(--sun);border:2px solid var(--ink);border-radius:10px;padding:20px 22px}.fit p{max-width:72ch;margin-top:6px}
+.rules h3{font-size:1.3rem}
+@media (min-width:760px){.rules{grid-template-columns:repeat(2,1fr);gap:30px 56px}}
+
+/* math */
+#math{background:var(--sun)}
+.mathgrid{display:grid;gap:30px;margin-top:24px;align-items:center}
+.mathgrid input[type=range]{width:100%;height:44px;accent-color:var(--ink)}
+.hours{font-family:var(--display);font-size:clamp(3.4rem,14vw,7rem);line-height:.95}
+@media (min-width:760px){.mathgrid{grid-template-columns:1fr 1fr;gap:60px}}
+
+/* shop */
+.paid{border:2px solid var(--ink);border-radius:6px;padding:10px 14px;margin-top:18px;font-weight:600;max-width:68ch}
+.items{display:grid;margin-top:22px;column-gap:48px}
+.item{display:grid;grid-template-columns:76px 1fr;gap:16px;padding:20px 0;border-top:1px solid var(--line)}
+.item>svg{width:76px;height:76px;background:var(--sky);border-radius:14px;padding:10px}
+.item .why{margin:4px 0 8px}
+.item .qty{font-weight:700}
+.item.got{opacity:.62}
+.item .act{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin-top:8px}
+.item .act a{font-weight:700;padding:10px 0}
+.have{display:inline-flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+.have input{width:22px;height:22px;accent-color:var(--blue)}
+.socklinks{display:flex;flex-wrap:wrap;gap:2px 16px}
+.socklinks a{padding:10px 0;font-weight:700}
+@media (min-width:860px){.items{grid-template-columns:1fr 1fr}}
+#surprise{background:var(--pale);border-top:2px solid var(--line)}
+
+.checks label{display:flex;gap:14px;padding:14px 0;border-top:1px solid var(--line);font-weight:400;cursor:pointer}
+.checks input{flex:none;width:26px;height:26px;margin:2px 0 0;accent-color:var(--blue)}
+.cols{display:grid;gap:48px}
+@media (min-width:860px){.cols{grid-template-columns:1fr 1fr;gap:64px}}
+.ages{width:100%;border-collapse:collapse;margin-top:18px}
+.ages th,.ages td{text-align:left;vertical-align:top;padding:12px 12px 12px 0;border-top:1px solid var(--line)}
+.ages th{white-space:nowrap}
+.warn{background:#FFE4E1;border-left:8px solid var(--peg);padding:14px 16px;margin-top:20px}
+#family{background:var(--sky)}
+.panel{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:22px;display:grid;gap:14px;align-content:start}
+.panel>*{min-width:0}
+.linkbox{font-weight:600;background:var(--pale);border:2px dashed var(--line);border-radius:6px;padding:12px;overflow-wrap:anywhere}
+details{border-top:1px solid var(--line)}
+summary{font-weight:700;padding:16px 0;cursor:pointer;font-size:1.08rem}
+details p{padding:0 0 18px;max-width:68ch}
+footer{background:var(--ink);color:#fff;padding:40px 0;font-size:.97rem}
+footer p+p{margin-top:12px}
+footer a{color:var(--sun)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:14px 20px;border-radius:10px;font-weight:600;z-index:9;width:max-content;max-width:calc(100vw - 32px);border:2px solid #fff}
+@media (max-width:420px){.brand{font-size:1.05rem}nav a{padding:10px 6px;font-size:.95rem}}
+
+#print{display:none}
+@page{size:letter;margin:.5in}
+@media print{
+ body>*:not(#print){display:none!important}
+ #print{display:block;color:#000}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ #print h1{font-size:30pt}
+ #print table{width:100%;border-collapse:collapse;margin-top:14pt}
+ #print th,#print td{border:1.5pt solid #12235A;padding:7pt;text-align:left;font-size:11.5pt;vertical-align:middle}
+ #print th{background:#D3EAFB}
+ #print .bx{display:inline-block;width:15pt;height:15pt;border:1.5pt solid #12235A;border-radius:3pt;margin:2pt 4pt 0 0}
+ #print .big{font-size:14pt;font-weight:700}
+ #print tr{break-inside:avoid}
+ #print .foot{margin-top:14pt;font-size:12pt}
+ #print .labels{display:grid;grid-template-columns:3.6in 3.6in;gap:.18in}
+ #print .lbl{height:3.1in;border:2.5pt dashed #12235A;border-radius:12pt;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;break-inside:avoid;padding:8pt}
+ #print .lbl svg{width:.95in;height:1.1in}
+ #print .lbl .nm{font-size:22pt;font-weight:700;line-height:1.1}
+ #print .lbl .wd{font-family:var(--display);font-size:34pt;line-height:1.1}
+ #print .lbl.dirty{background:#FFE88F}
+ #print .lbl.clean{background:#D3EAFB}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <a class="brand" href="#top">Laundry Loop</a>
+ <nav aria-label="Main"><a href="#plan">Plan</a><a href="#print-it">Print</a><a href="#shop">Shop</a><a href="#family" id="navLog" hidden>Log in</a></nav>
+</div></header>
+
+<main>
+<section id="top">
+ <div class="wrap">
+  <h1 id="heroTitle">You've been doing too much laundry work.</h1>
+  <p class="lead" id="heroSub">Less sorting. Less matching. Less folding. Laundry Loop is a simple system that takes most of those jobs off your list.</p>
+  <div class="row" style="margin-top:22px"><a class="btn" id="heroBtn" href="#plan">Make our laundry week</a><a class="btn plain" id="heroLog" href="#family" hidden>Log in</a></div>
+ </div>
+ <div class="ropebox">
+  <svg class="rope" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 6Q500 22 1000 6" fill="none" stroke="#12235A" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>
+  <div class="week" id="week"></div>
+ </div>
+</section>
+
+<section id="today" hidden>
+ <div class="wrap">
+  <h2 id="todayTitle">Today</h2>
+  <p class="lead" id="todaySub"></p>
+  <div class="tagcols"><div id="todayCards" style="display:grid;gap:20px"></div>
+   <div class="timer">
+    <h3>Don't forget the wet load</h3>
+    <div class="clock" id="clock" role="timer">0:00</div>
+    <div class="row"><button class="btn" id="tWash" type="button">Washer, 45 min</button><button class="btn" id="tDry" type="button">Dryer, 50 min</button></div>
+    <div class="row"><button class="btn plain" id="tMinus" type="button">5 less</button><button class="btn plain" id="tPlus" type="button">5 more</button><button class="btn plain" id="tStop" type="button">Stop</button></div>
+    <p>It rings while this page is open. If you lock your phone, set your phone's own timer too.</p>
+   </div></div>
+  <div class="late" id="late" hidden></div>
+ </div>
+</section>
+
+<section id="plan">
+ <div class="wrap">
+  <h2>Create your free family laundry plan</h2>
+  <p class="lead">Give each person a wash day. First names or nicknames are fine. The washing line above changes as you go.</p>
+  <div style="margin:26px 0 22px;display:grid;gap:18px">
+   <div style="max-width:420px"><label class="lab" for="famName">Family name (optional)</label><input type="text" id="famName" maxlength="40" placeholder="The Miller family"></div>
+   <div><span class="lab" id="wdl">Days you can do laundry</span><div class="chips" id="washDays" role="group" aria-labelledby="wdl"></div></div>
+   <div class="row"><button class="btn plain" id="spread" type="button">Spread everyone across those days</button></div>
+  </div>
+  <div id="people"></div>
+  <div class="row" style="border-top:2px dashed var(--line);padding-top:22px">
+   <button class="btn plain" id="addPerson" type="button">Add a person</button>
+   <button class="btn" id="usePlan" type="button">Use this plan</button>
+  </div>
+  <p class="msg" id="planMsg" role="status"></p>
+ </div>
+</section>
+
+<section id="swap">
+ <div class="wrap">
+  <h2>How the two baskets work</h2>
+  <p class="lead">Each person gets two. The clean basket is always for clean clothes, and the dirty basket is always for dirty ones. Slide through one kid's week to see it.</p>
+  <div class="swapbox"><div id="swapArt"></div>
+   <label class="lab" for="swapDay" id="swapText" style="text-align:center;min-height:3.2em"></label>
+   <input type="range" id="swapDay" min="0" max="7" value="0"></div>
+  <ol class="steps5">
+   <li><strong>Wear</strong> clothes straight from the clean basket.</li>
+   <li><strong>Drop</strong> worn clothes in the dirty basket.</li>
+   <li><strong>Wash and dry</strong> the dirty clothes on laundry day.</li>
+   <li><strong>Dump</strong> them in the clean basket.</li>
+   <li><strong>Reset.</strong> Put both baskets back in their spots and start again.</li>
+  </ol>
+  <p class="left"><strong>Clean clothes left from last week?</strong> Leave them in. Put the fresh load underneath and the leftovers on top, so they get worn first. If the same things are left every week, that person has more clothes than they need.</p>
+  <h2 style="margin-top:64px">The four ideas behind it</h2>
+  <div class="rules">
+   <div><h3>One person, one wash day</h3><p>Every load belongs to one person, so sorting disappears. Towels and bedding get a day of their own.</p></div>
+   <div><h3>Stop folding everyday clothes</h3><p>Tees, shorts, pajamas and underwear go from the dryer to the clean basket or an open bin. Hang only what truly wrinkles.</p></div>
+   <div><h3>Two matching baskets each</h3><p>One to wear from, one to fill up. On wash day the dirty one refills the clean one.</p></div>
+   <div><h3>One kind of sock</h3><p>One brand and one color per person. Grab any two and go.</p></div>
+  </div>
+  <div class="fit"><h3>Make it fit your family</h3><p>These are guidelines, not strict rules. Add a second wash day for the kid in sports. Hang what wrinkles. Fold what you like folded. Wash delicates, work clothes or heavily soiled things on their own. Even one of the four ideas saves you work.</p></div>
+ </div>
+</section>
+
+<section id="print-it">
+ <div class="wrap">
+  <h2>Print it and post it</h2>
+  <p class="lead">Both are made from your plan and fit regular 8.5 x 11 paper. The chart covers four weeks. The labels come with a Clean and a Dirty for every person.</p>
+  <div class="row" style="margin-top:22px"><button class="btn" id="pChart" type="button">Print the fridge chart</button><button class="btn" id="pLabels" type="button">Print the basket labels</button></div>
+ </div>
+</section>
+
+<section id="math">
+ <div class="wrap">
+  <h2>What folding costs you</h2>
+  <div class="mathgrid">
+   <div>
+    <label class="lab" for="mLoads">Loads a week: <span id="vLoads"></span></label><input type="range" id="mLoads" min="1" max="15" value="5">
+    <label class="lab" for="mNow">Minutes sorting, folding and putting away each load now: <span id="vNow"></span></label><input type="range" id="mNow" min="5" max="60" step="5" value="20">
+    <label class="lab" for="mNew">Minutes dumping and hanging each load instead: <span id="vNew"></span></label><input type="range" id="mNew" min="1" max="20" value="5">
+   </div>
+   <div><div class="hours" id="mHours"></div><p class="lead" id="mSay"></p></div>
+  </div>
+ </div>
+</section>
+
+<section id="shop">
+ <div class="wrap">
+  <h2>What you need to start</h2>
+  <p class="lead">You may own half of this already. Tick what you have. The amounts match the people in your plan.</p>
+  <p class="paid">As an Amazon Associate I earn from qualifying purchases. Every Amazon link on this page is a paid link.</p>
+  <div class="items" id="itemsStart"></div>
+ </div>
+</section>
+<section id="surprise">
+ <div class="wrap">
+  <h2>What you won't think of until week two</h2>
+  <p class="lead">Washing a small load most days changes a few things. These fix the problems before they reach you.</p>
+  <div class="items" id="itemsSurprise"></div>
+ </div>
+</section>
+
+<section id="help">
+ <div class="wrap cols">
+  <div>
+   <h2>Set it up once</h2>
+   <div class="checks" id="setup" style="margin-top:18px"></div>
+  </div>
+  <div>
+   <h2>Jobs by age</h2>
+   <table class="ages"><tbody>
+    <tr><th scope="row">3 to 5</th><td>Dirty clothes in the dirty basket. Clean clothes tossed in the bins.</td></tr>
+    <tr><th scope="row">6 to 8</th><td>Carry the basket, load the washer, put the baskets back. You add the soap.</td></tr>
+    <tr><th scope="row">9 to 12</th><td>Run the load with a reminder and hang the few things that wrinkle. You add the soap and check the lint screen.</td></tr>
+    <tr><th scope="row">Teens</th><td>The whole loop on their own day. Teach the lint screen first.</td></tr>
+   </tbody></table>
+   <p class="warn"><strong>Detergent packets are never a kid's job.</strong> Keep them in their own container, locked up and out of sight. If a packet gets in a child's mouth or eye, call Poison Help right away: <a href="tel:18002221222">1-800-222-1222</a> in the US.</p>
+  </div>
+ </div>
+</section>
+
+<section id="family">
+ <div class="wrap">
+  <h2 id="famHead">Keep everyone on the same page</h2>
+  <div class="cols" style="margin-top:26px;gap:24px">
+   <div class="panel" id="sharePanel" hidden>
+    <h3 id="shareTitle">Your family login</h3>
+    <div id="noCode" style="display:grid;gap:14px">
+     <p id="loginSoon">Family logins are being switched on. Check back soon.</p>
+     <div id="loginBox" hidden style="display:grid;gap:14px">
+      <div class="chips pick" role="radiogroup" aria-label="Log in or sign up">
+       <label class="chip"><input type="radio" name="mode" value="new" checked><span>New here</span></label>
+       <label class="chip"><input type="radio" name="mode" value="old"><span>Log in</span></label>
+      </div>
+      <p id="modeSay"></p>
+      <form id="logForm" style="display:grid;gap:12px">
+       <div><label class="lab" for="lEmail">Email</label><input type="email" id="lEmail" name="email" autocomplete="username" maxlength="120" required></div>
+       <div><label class="lab" for="lPass">Password (8 characters or more)</label><input type="password" id="lPass" name="password" autocomplete="new-password" maxlength="100" required></div>
+       <label class="have"><input type="checkbox" id="lShow">Show password</label>
+       <button class="btn" id="lGo" type="submit">Create our login</button>
+      </form>
+     </div>
+     <details><summary>Have a private link or family code?</summary>
+      <label class="lab" for="codeIn">Paste it here</label>
+      <div class="row" style="flex-wrap:nowrap"><input type="text" id="codeIn" placeholder="SOCK-XXXX-XXXX" maxlength="200" autocapitalize="characters" autocomplete="off"><button class="btn plain" id="openCode" type="button">Open</button></div>
+     </details>
+    </div>
+    <div id="hasCode" hidden style="display:grid;gap:14px">
+     <p id="loginSay"></p>
+     <p id="syncSay" role="status"></p>
+     <details id="setBox"><summary id="setSum">Change email or password</summary>
+      <form id="setForm" style="display:grid;gap:12px;padding-bottom:18px">
+       <div id="curBox"><label class="lab" for="sCur">Current password</label><input type="password" id="sCur" autocomplete="current-password" maxlength="100"></div>
+       <div><label class="lab" for="sEmail">Email</label><input type="email" id="sEmail" autocomplete="username" maxlength="120" required></div>
+       <div><label class="lab" for="sPass">New password (8 characters or more)</label><input type="password" id="sPass" autocomplete="new-password" maxlength="100" required></div>
+       <button class="btn" id="sGo" type="submit">Save login</button>
+      </form></details>
+     <details><summary>Let kids in without the password</summary>
+      <p>Send this link to your own household. Anyone who has it can open and change your board.</p>
+      <div class="linkbox" id="famLink"></div>
+      <div class="row" style="margin:14px 0 18px"><button class="btn" id="shareLink" type="button">Send the link</button><button class="btn plain" id="copyLink" type="button">Copy the link</button></div>
+     </details>
+     <div class="row"><button class="btn plain" id="leave" type="button">Log out on this device</button><button class="link" id="wipe" type="button">Delete this board for everyone</button></div>
+    </div>
+    <p class="msg" id="shareMsg" role="status"></p>
+   </div>
+   <div class="panel">
+    <h3>Laundry day reminders</h3>
+    <label for="calTime">Remind us at</label>
+    <div class="row"><input type="time" id="calTime" value="07:00" style="flex:1 1 120px;width:auto"><button class="btn" id="calBtn" type="button">Add to calendar</button></div>
+    <p>Puts every wash day on your phone's calendar, repeating weekly.</p>
+    <div id="mailBox" hidden style="display:grid;gap:12px;border-top:2px dashed var(--line);padding-top:16px">
+     <div id="mailOff" style="display:grid;gap:12px">
+      <label for="email">Or get an email on wash days</label><input type="email" id="email" autocomplete="email" placeholder="you@example.com">
+      <label for="hour">When</label>
+      <select id="hour"><option value="18">6 PM the night before</option><option value="19" selected>7 PM the night before</option><option value="20">8 PM the night before</option><option value="6">6 AM that morning</option><option value="7">7 AM that morning</option><option value="8">8 AM that morning</option></select>
+      <button class="btn plain" id="mailGo" type="button">Email me a code</button>
+      <div id="pinBox" hidden style="display:grid;gap:12px"><label for="pin">Six-digit code from the email</label><input type="text" id="pin" inputmode="numeric" maxlength="6" autocomplete="one-time-code"><button class="btn" id="pinGo" type="button">Turn on reminders</button></div>
+     </div>
+     <div id="mailOn" hidden><p id="mailSay"></p><button class="link" id="mailStop" type="button">Turn off email reminders</button></div>
+     <p class="msg" id="mailMsg" role="status"></p>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="faq">
+ <div class="wrap">
+  <h2 style="margin-bottom:22px">When real life happens</h2>
+  <details><summary>Won't the clothes be wrinkled?</summary><p>Knits like tees, leggings and pajamas mostly shake out. Empty the dryer while things are warm and don't pack the basket down. Hang anything that really wrinkles, and keep wrinkle spray for picture day.</p></details>
+  <details><summary>Can I wash one person's darks and lights together?</summary><p>For everyday clothes that have been washed a few times, cold water and a color catcher sheet handle most mixed loads. Wash brand-new dark or bright things on their own the first few times, and check the care labels.</p></details>
+  <details><summary>We missed a day. Now what?</summary><p>Leave at least one day a week with no laundry on it. That is your catch-up day. Missed loads stay on your board until Sunday night so you can check them off late.</p></details>
+  <details><summary>What if a uniform is needed twice a week?</summary><p>Give that person two smaller wash days, or let the uniform ride along in somebody else's load. Tap more than one day next to their name in the plan.</p></details>
+  <details><summary>We use a laundromat.</summary><p>Keep the two baskets and the one-sock rule. Use one washer per person on the same trip, and you still never sort or match. Put everyone on the same day in the plan.</p></details>
+  <details><summary>What about a baby or a toddler?</summary><p>Treat them like everyone else with their own baskets and day. Put tiny socks in a mesh bag, and follow the care label on sleepwear.</p></details>
+  <details><summary>I actually like folding.</summary><p>Then fold your own. Your day, your basket, your rules. The kids can stay no-fold.</p></details>
+  <details><summary>We forgot our password.</summary><p>Ask the person who runs this site to reset it. Anyone in your house who is still logged in can keep using the board in the meantime.</p></details>
+  <details><summary>Who can see our plan?</summary><p>Without a login, it stays in this browser on this device. If you make a login, your email and plan are saved in the site owner's private Google Sheet so your phones can share them, and the owner can see them there. Your password is scrambled first, so nobody can read it. Pick one you don't use anywhere else. Use nicknames if you like. "Delete this board for everyone" removes it. If you turn on email reminders, your address is used only for those and is erased when you turn them off.</p></details>
+ </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+ <p>As an Amazon Associate I earn from qualifying purchases. Links to Amazon are paid links, and they cost you nothing extra.</p>
+ <p><button class="btn" id="tell" type="button">Share this site with another family</button></p>
+ <p>Laundry Loop, from <a href="../">House Truce</a>. Simplify laundry. Reclaim your time.</p>
+ <p>Next, tackle clutter with <a href="../doombin/">the Doom Bin</a>, or <a href="../">see everything at House Truce</a>.</p>
+ <p><a href="#faq">What we save and who can see it</a></p>
+</div></footer>
+<div id="toast" role="status" hidden></div>
+<div id="print"></div>
+
+<script>
+(function(){
+'use strict';
+var D=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],DL=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+var SOCKS={black:'#23252E',white:'#FFFFFF',gray:'#9AA3B2',navy:'#22397F',blue:'#3D8BE8',red:'#E0483E',green:'#33A06F',pink:'#F28DB2',purple:'#8A5CC7',yellow:'#FFD02E'};
+var STEPS=[['Wash','Check pockets, spray stains, start the washer.'],['Dry','Empty the lint screen first.'],['Dump','Straight into the clean basket.'],['Reset','Both baskets back in their spots.']];
+var SETUP=[['days','Pick the days','One per person, one for towels. Leave a day empty for catching up.'],['baskets','Get two matching baskets each','Label one Clean and one Dirty.'],['socks','Switch to one sock style each','Donate the odd ones. Buy about 10 to 12 matching pairs per person.'],['bins','Put open bins in the drawers','Tops, bottoms, pajamas, underwear. No stacks.'],['post','Print the chart and post it','By the washer or on the fridge.'],['safe','Lock up the detergent','Before the kids start helping, not after.']];
+var PRODUCTS=[{"group": "Start", "id": "baskets", "name": "Matching laundry baskets", "why": "The whole system runs on two per person: one filling up, one emptying out. Matching ones stack neatly.", "qty": "2 per person", "search": "stackable laundry baskets set"}, {"group": "Start", "id": "socks", "name": "One-style sock packs", "why": "One brand and one color per person, so any two socks are a pair. Buy it all in one go so they match.", "qty": "1 pack per person", "search": "crew socks 12 pack same color"}, {"group": "Start", "id": "bins", "name": "Open-top drawer bins", "why": "Clothes get tossed in, not stacked. One bin each for tops, bottoms, pajamas and underwear.", "qty": "4 per person", "search": "dresser drawer organizer bins large clothes"}, {"group": "Start", "id": "labels", "name": "Clip-on basket labels", "why": "Two identical baskets need a clear Clean and Dirty, or somebody will wash the clean one.", "qty": "2 per person", "search": "clip on basket labels reusable"}, {"group": "Start", "id": "hangers", "name": "Slim non-slip hangers", "why": "Only the wrinkly things get hung: button-downs, dresses, uniforms. A small pack each is plenty.", "qty": "1 pack per person", "search": "slim velvet hangers kids and adult"}, {"group": "Start", "id": "hook", "name": "Over-the-door hook or valet rod", "why": "Gives the hang-only clothes a landing spot right by the dryer, so they never hit the basket.", "qty": "1 for the house", "search": "over the door laundry hanger valet rod"}, {"group": "Start", "id": "detergent", "name": "Liquid detergent with a measuring cap", "why": "Smaller one-person loads need less soap. A cap lets you pour for the load you actually have.", "qty": "1 for the house", "search": "free and clear liquid laundry detergent"}, {"group": "Start", "id": "board", "name": "Magnetic dry-erase week board", "why": "Goes on the washer or fridge so nobody has to ask whose day it is.", "qty": "1 for the house", "search": "magnetic dry erase weekly calendar fridge"}, {"group": "Surprise", "id": "catcher", "name": "Color catcher sheets", "why": "Sorting by person means darks and lights share a wash. These grab loose dye. Still wash brand-new darks alone first.", "qty": "1 box for the house", "search": "color catcher laundry sheets"}, {"group": "Surprise", "id": "mesh", "name": "Zippered mesh bags", "why": "Tiny socks, bras and tights vanish or tangle in a mixed load. Clip one to each hamper.", "qty": "1 per person", "search": "mesh laundry bags zippered delicates"}, {"group": "Surprise", "id": "stain", "name": "Enzyme stain spray", "why": "With a week between washes, stains sit longer. Spray them the day they happen and toss them in the basket.", "qty": "1 for the house", "search": "enzyme laundry stain remover spray"}, {"group": "Surprise", "id": "wrinkle", "name": "Wrinkle-release spray", "why": "Your no-fold insurance for picture day. Mist, smooth with your hands, hang for a few minutes.", "qty": "1 for the house", "search": "wrinkle release spray for clothes"}, {"group": "Surprise", "id": "timer", "name": "Loud magnetic timer", "why": "A load forgotten in the washer is what breaks the loop. Stick this on the machine where everyone hears it.", "qty": "1 for the house", "search": "magnetic digital timer loud"}, {"group": "Surprise", "id": "lock", "name": "Childproof cabinet lock", "why": "Once kids help with laundry, they are around the detergent. Soap and packets belong locked up and out of sight.", "qty": "1 for the house", "search": "child safety cabinet locks"}, {"group": "Surprise", "id": "vent", "name": "Dryer vent cleaning brush", "why": "A wash every day means lint builds up faster. Empty the screen each load and clear the duct too.", "qty": "1 for the house", "search": "dryer vent cleaning kit brush"}, {"group": "Surprise", "id": "lint", "name": "Magnetic lint bin", "why": "If there is no trash can by the dryer, nobody empties the lint screen. This sticks to the side.", "qty": "1 for the house", "search": "magnetic lint bin for dryer"}, {"group": "Surprise", "id": "cleaner", "name": "Washing machine cleaner", "why": "A machine that runs most days can start to smell, and so do the clothes. Check your washer manual for how often.", "qty": "1 for the house", "search": "washing machine cleaner tablets"}, {"group": "Surprise", "id": "marker", "name": "Fabric marker", "why": "Siblings with the same shirt? One dot on the tag for the oldest, two for the next. Add a dot when it is handed down.", "qty": "1 for the house", "search": "permanent fabric marker laundry labels"}, {"group": "Surprise", "id": "tote", "name": "Lidded tote for outgrown clothes", "why": "Wash day is when you notice what no longer fits. Drop it in the tote instead of back in the drawer.", "qty": "1 for the house", "search": "storage tote with lid clothes"}, {"group": "Surprise", "id": "leak", "name": "Water leak alarm", "why": "More loads, more chances for a hose to drip. A small battery alarm behind the washer tells you early.", "qty": "1 for the house", "search": "water leak detector alarm battery washing machine"}];
+var KEY='laundryloop.v1';
+function $(id){return document.getElementById(id)}
+function el(tag,props,kids){var n=document.createElement(tag);Object.keys(props||{}).forEach(function(k){if(k==='text')n.textContent=props[k];else if(k in n&&k!=='list')n[k]=props[k];else n.setAttribute(k,props[k])});(kids||[]).forEach(function(c){n.append(c)});return n}
+function svg(s){var t=document.createElement('template');t.innerHTML=s.trim();return t.content.firstChild}
+function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function dow(d){return(d.getDay()+6)%7}
+function dayDate(i){var n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate()-dow(n)+i)}
+function listy(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1]}
+function rid(){return Math.random().toString(36).slice(2,9)}
+function starter(){return{title:'',washDays:[0,1,2,3,4],setup:[],have:[],baskets:[
+ {id:'b0',name:'Kid 1',kind:'kid',days:[0],sock:'black',hang:'school shirts'},{id:'b1',name:'Kid 2',kind:'kid',days:[1],sock:'red',hang:''},{id:'b2',name:'Kid 3',kind:'kid',days:[2],sock:'green',hang:'dresses'},
+ {id:'b3',name:'Parents',kind:'adult',days:[3],sock:'navy',hang:'button-downs and slacks'},{id:'b4',name:'Towels & bedding',kind:'linens',days:[4],sock:'',hang:''}]}}
+function fresh(){return{plan:starter(),ticks:{},saved:false,code:'',rev:0,dirty:false,ops:[],reminder:null,login:'',since:'',timer:0,calTime:'07:00'}}
+var S=fresh();
+try{var old=JSON.parse(localStorage.getItem(KEY));if(old&&old.plan&&Array.isArray(old.plan.baskets))S=Object.assign(fresh(),old)}catch(e){}
+function keep(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+var toastT;function toast(m){var t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){t.hidden=true},4200)}
+function say(id,m,bad){$(id).textContent=m||'';$(id).classList.toggle('bad',!!bad)}
+
+/* drawings */
+var P='stroke="#12235A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"';
+function sock(c,peg){return'<svg viewBox="0 0 64 '+(peg?112:100)+'" aria-hidden="true"><g transform="translate(0 '+(peg?12:0)+')"><path d="M20 6h28v48l-5 9-17 22c-5 7-14 7-19 2s-4-12 1-17l12-13z" fill="'+c+'" '+P+'/><path d="M20 18h28" fill="none" '+P+(c==='#23252E'||c==='#22397F'?' style="stroke:#9FB4E8"':'')+'/></g>'+(peg?'<path d="M30 2h8v22h-8z" fill="#D93A32" '+P+'/>':'')+'</svg>'}
+function towel(peg){return'<svg viewBox="0 0 64 112" aria-hidden="true"><path d="M8 14h48v80H8z" fill="#fff" '+P+'/><path d="M8 76h48M8 84h48" fill="none" stroke="#1F4FD8" stroke-width="4"/>'+(peg?'<path d="M12 4h7v20h-7zM45 4h7v20h-7z" fill="#D93A32" '+P+'/>':'')+'</svg>'}
+function bare(){return'<svg viewBox="0 0 64 112" aria-hidden="true"><path d="M30 2h8v22h-8z" fill="#D93A32" '+P+'/></svg>'}
+var IC={
+baskets:'<path d="M6 18h36l-5 22H11z" fill="#FFD02E"/><path d="M4 14h40v6H4z" fill="#fff"/><path d="M16 26v9M24 26v9M32 26v9"/>',
+socks:'<path d="M9 6h11v16l-8 12c-3 4-8 2-8-2l5-9z" fill="#1F4FD8"/><path d="M27 10h11v16l-8 12c-3 4-8 2-8-2l5-9z" fill="#1F4FD8"/>',
+bins:'<path d="M5 8h38v32H5z" fill="#fff"/><path d="M10 14h12v20H10z" fill="#FFD02E"/><path d="M26 14h12v20H26z" fill="#1F4FD8"/>',
+labels:'<path d="M8 16h32v22H8z" fill="#fff"/><path d="M18 6h12v10H18z" fill="#D93A32"/><path d="M14 25h20M14 31h13"/>',
+hangers:'<path d="M24 17c0-4 5-4 5-8s-9-5-9 0" fill="none"/><path d="M24 17 44 32c2 2 1 4-2 4H6c-3 0-4-2-2-4z" fill="#FFD02E"/>',
+hook:'<path d="M8 4h32v40H8z" fill="#fff"/><path d="M16 4v10h16v6a5 5 0 0 1-10 0" fill="none" style="stroke:#D93A32;stroke-width:4"/>',
+detergent:'<path d="M12 18h24v24H12z" fill="#1F4FD8"/><path d="M18 6h12v12H18z" fill="#FFD02E"/><circle cx="24" cy="30" r="6" fill="#fff"/>',
+board:'<path d="M5 8h38v30H5z" fill="#fff"/><path d="M5 17h38M15 17v21M25 17v21M35 17v21"/><path d="M5 8h38v9H5z" fill="#FFD02E"/>',
+catcher:'<path d="M10 14 30 6l8 26-20 8z" fill="#fff"/><path d="M17 20c5-5 8 4 14-2M20 29c4-4 8 3 13-2" style="stroke:#D93A32"/>',
+mesh:'<path d="M12 14h24c8 10 8 28-12 28S4 24 12 14z" fill="#fff"/><path d="M12 14h24" style="stroke:#D93A32;stroke-width:4"/><path d="m14 22 18 16M34 22 16 38M24 18v22M8 29h32" stroke-width="1.5"/>',
+stain:'<path d="M14 20h20v22H14z" fill="#FFD02E"/><path d="M18 20V10h14v6H24" fill="#D93A32"/><path d="m38 8 5-2M38 12h6M38 16l5 2"/>',
+wrinkle:'<path d="M17 20h14v22H17z" fill="#1F4FD8"/><path d="M19 12h10v8H19z" fill="#fff"/><path d="M34 12c4-4 6 2 10-2M34 18c4-4 6 2 10-2"/>',
+timer:'<circle cx="24" cy="27" r="16" fill="#fff"/><path d="M19 5h10v6H19z" fill="#D93A32"/><path d="M24 17v10l7 5"/>',
+lock:'<path d="M9 21h30v21H9z" fill="#FFD02E"/><path d="M15 21v-6a9 9 0 0 1 18 0v6" fill="none"/><path d="M24 29v6"/>',
+vent:'<path d="M5 8h16v16H5z" fill="#fff"/><path d="m20 22 12 12"/><path d="m29 40 11-11M27 35l8-8M33 43l10-10" style="stroke:#1F4FD8;stroke-width:4"/>',
+lint:'<path d="M8 14h32l-3 28H11z" fill="#1F4FD8"/><path d="M12 14c0-9 8-4 10-7 5-5 14 0 12 7z" fill="#fff"/>',
+cleaner:'<path d="M7 5h34v38H7z" fill="#fff"/><circle cx="24" cy="27" r="11" fill="#D3EAFB"/><path d="M12 11h6"/><path d="m24 20 2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#FFD02E"/>',
+marker:'<path d="m8 40 4-13L32 7l9 9-20 20z" fill="#D93A32"/><path d="m8 40 4-13 9 9z" fill="#fff"/>',
+tote:'<path d="M8 18h32l-3 24H11z" fill="#1F4FD8"/><path d="M5 11h38v8H5z" fill="#FFD02E"/><path d="M19 26h10"/>',
+leak:'<path d="M24 5c8 11 12 16 12 23a12 12 0 0 1-24 0C12 21 16 16 24 5z" fill="#1F4FD8"/><path d="M5 20c-2 5-2 10 0 15M43 20c2 5 2 10 0 15" style="stroke:#D93A32"/>',
+tag:'<path d="M6 8h18l19 19-16 16L6 25z" fill="#FFD02E"/><circle cx="15" cy="16" r="3" fill="#fff"/>'};
+function icon(id){return'<svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" '+P+'>'+(Object.prototype.hasOwnProperty.call(IC,id)?IC[id]:IC.tag)+'</g></svg>'}
+function color(b){return SOCKS[b.sock]||SOCKS.gray}
+
+/* washing line */
+function drawWeek(){
+ var w=$('week'),t=dow(new Date());w.textContent='';
+ D.forEach(function(d,i){
+  var bs=S.plan.baskets.filter(function(b){return b.days.indexOf(i)>-1});
+  var h=el('div',{className:'hang'});
+  if(!bs.length)h.append(svg(bare()));
+  bs.slice(0,2).forEach(function(b){h.append(svg(b.kind==='linens'?towel(1):sock(color(b),1)))});
+  w.append(el('div',{className:'day'+(i===t?' today':'')+(bs.length>1?' two':'')},[h,el('b',{text:d}),el('span',{text:bs.length?bs.slice(0,2).map(function(b){return b.kind==='linens'?b.name.replace(/ (&|and) .*/,''):b.name}).join(', ')+(bs.length>2?' +'+(bs.length-2):''):'Catch up'})]));
+ });
+}
+function bits(date,id){return(S.ticks[date]||{})[id]||0}
+function tick(date,id,step,on){
+ var day=S.ticks[date]||(S.ticks[date]={}),v=day[id]||0;day[id]=on?v|1<<step:v&~(1<<step);
+ if(S.code)S.ops.push({date:date,id:id,step:step,on:on});
+ keep();drawToday();sync();
+}
+function finish(date,id){for(var s=0;s<4;s++)if(!(bits(date,id)>>s&1)){var day=S.ticks[date]||(S.ticks[date]={});day[id]=(day[id]||0)|1<<s;if(S.code)S.ops.push({date:date,id:id,step:s,on:true})}keep();drawToday();sync()}
+function streak(){
+ // Counts back over finished weeks only. This week counts once every load is done.
+ var all=function(off){var any=false,ok=true;S.plan.baskets.forEach(function(b){b.days.forEach(function(d){any=true;if(bits(iso(dayDate(d+off*7)),b.id)!==15)ok=false})});return any&&ok};
+ var n=all(0)?1:0,o=-1;while(o>-10&&all(o)){n++;o--}return n}
+function drawToday(){
+ $('today').hidden=!S.saved;
+ $('heroTitle').textContent=S.saved&&S.plan.title?S.plan.title:S.saved?'Our laundry week':"You've been doing too much laundry work.";
+ $('heroSub').hidden=S.saved;
+ $('heroBtn').textContent=S.saved?"See today's load":'Make our laundry week';$('heroBtn').href=S.saved?'#today':'#plan';
+ if(!S.saved)return;
+ var now=new Date(),t=dow(now),date=iso(now),bs=S.plan.baskets.filter(function(b){return b.days.indexOf(t)>-1}),box=$('todayCards');
+ var focused=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.k:'';
+ box.textContent='';
+ $('todayTitle').textContent=bs.length?DL[t]+' is for '+listy(bs.map(function(b){return b.name})):'No laundry today';
+ var n=streak();$('todaySub').textContent=(bs.length?'Four small steps. Check them off as you go.':DL[t]+' is your catch-up day. If nothing is waiting, enjoy it.')+(n?' '+n+(n===1?' full week done.':' full weeks in a row.'):'');
+ bs.forEach(function(b){
+  var v=bits(date,b.id),card=el('div',{},[el('h3',{text:b.name}),el('p',{className:'sub',text:b.kind==='linens'?'Roll the towels. Clean sheets go straight back on the bed.':'Hang only: '+(b.hang||'nothing this week')})]);
+  STEPS.forEach(function(s,i){
+   var tip=b.kind==='linens'&&i===2?['Put away','Towels on the shelf, sheets on the bed.']:b.kind==='linens'&&i===3?['Reset','Empty hamper back in its spot.']:s;
+   var c=el('input',{type:'checkbox',checked:!!(v>>i&1),onchange:function(){tick(date,b.id,i,this.checked)}});c.dataset.k=b.id+i;
+   card.append(el('label',{className:'step'},[c,el('span',{},[el('strong',{text:tip[0]}),el('small',{text:tip[1]})])]))});
+  if(v===15)card.append(el('p',{className:'donebar',text:'Done. See you next '+DL[t]+'.'}));
+  box.append(el('div',{className:'caretag'},[card]));
+ });
+ if(focused){var f=box.querySelector('[data-k="'+focused+'"]');if(f)f.focus({preventScroll:true})}
+ var late=[];for(var i=0;i<t;i++)S.plan.baskets.forEach(function(b){if(b.days.indexOf(i)>-1&&iso(dayDate(i))>=(S.since||'')&&bits(iso(dayDate(i)),b.id)!==15)late.push([b,i])});
+ var L=$('late');L.textContent='';L.hidden=!late.length;
+ if(late.length){L.append(el('h3',{text:'Still waiting from earlier this week'}));late.forEach(function(x){L.append(el('button',{type:'button',className:'btn plain',text:x[0].name+' ('+D[x[1]]+'): mark done',onclick:function(){finish(iso(dayDate(x[1])),x[0].id);toast(x[0].name+' is done.')}}))})}
+}
+
+/* planner */
+function changed(){S.plan.baskets.forEach(function(b){b.days.sort()});if(S.code&&S.saved)S.dirty=true;keep();drawWeek();drawToday();drawShop();loads();later()}
+var lt;function later(){clearTimeout(lt);lt=setTimeout(sync,1500)}
+function chip(text,label,on,fn){return el('label',{className:'chip'},[el('input',{type:'checkbox',checked:on,'aria-label':label,onchange:function(){fn(this.checked)}}),el('span',{text:text})])}
+function flip(a,v,on){var i=a.indexOf(v);if(on&&i<0)a.push(v);if(!on&&i>-1)a.splice(i,1)}
+function drawPlan(){
+ $('famName').value=S.plan.title||'';
+ var wd=$('washDays');wd.textContent='';
+ D.forEach(function(d,i){wd.append(chip(d,DL[i],S.plan.washDays.indexOf(i)>-1,function(on){flip(S.plan.washDays,i,on);S.plan.washDays.sort();changed()}))});
+ var box=$('people');box.textContent='';
+ S.plan.baskets.forEach(function(b){
+  var nm=el('input',{type:'text',id:'n'+b.id,value:b.name,maxLength:24,oninput:function(){b.name=this.value.trim()||'Someone';changed()}});
+  var kd=el('select',{id:'k'+b.id,onchange:function(){b.kind=this.value;if(b.kind!=='linens'&&!b.sock)b.sock='gray';changed();drawPlan();$('k'+b.id).focus()}});
+  [['kid','Kid'],['teen','Teen'],['adult','Grown-up'],['linens','Towels, bedding']].forEach(function(o){kd.append(el('option',{value:o[0],text:o[1],selected:b.kind===o[0]}))});
+  var days=el('div',{className:'chips',role:'group','aria-label':'Wash days for '+b.name});
+  D.forEach(function(d,i){days.append(chip(d.slice(0,i===1||i===3||i>4?2:1),DL[i],b.days.indexOf(i)>-1,function(on){flip(b.days,i,on);changed()}))});
+  var left=el('div',{style:'display:grid;gap:14px;align-content:start'},[el('div',{className:'two'},[el('div',{},[el('label',{className:'lab',htmlFor:'n'+b.id,text:'Name'}),nm]),el('div',{},[el('label',{className:'lab',htmlFor:'k'+b.id,text:'Who'}),kd])]),el('div',{},[el('span',{className:'lab',text:'Wash day'}),days])]);
+  var right=el('div',{style:'display:grid;gap:14px;align-content:start'});
+  if(b.kind!=='linens'){
+   var sw=el('div',{className:'swatches',role:'radiogroup','aria-label':'Sock color for '+b.name});
+   Object.keys(SOCKS).forEach(function(c){sw.append(el('button',{type:'button',className:'sw',role:'radio','aria-checked':String(b.sock===c),'aria-label':c,title:c,style:'background:'+SOCKS[c],onclick:function(){b.sock=c;sw.querySelectorAll('.sw').forEach(function(x){x.setAttribute('aria-checked',String(x.title===c))});changed()}}))});
+   right.append(el('div',{},[el('span',{className:'lab',text:'Sock color'}),sw]),el('div',{},[el('label',{className:'lab',htmlFor:'h'+b.id,text:'Hang these, skip the rest'}),el('input',{type:'text',id:'h'+b.id,value:b.hang,maxLength:60,placeholder:'school shirts',oninput:function(){b.hang=this.value.trim();changed()}})]));
+  }
+  right.append(el('div',{},[el('button',{type:'button',className:'link',text:'Remove '+b.name,onclick:function(){if(S.plan.baskets.length<2)return toast('Keep at least one person in the plan.');S.plan.baskets=S.plan.baskets.filter(function(x){return x!==b});changed();drawPlan()}})]));
+  box.append(el('div',{className:'person'},[left,right]));
+ });
+}
+$('famName').oninput=function(){S.plan.title=this.value.trim();changed()};
+$('addPerson').onclick=function(){
+ if(S.plan.baskets.length>=12)return toast('Twelve is the limit. Double people up if you need more.');
+ var used=S.plan.baskets.map(function(b){return b.sock}),c=Object.keys(SOCKS).filter(function(k){return used.indexOf(k)<0})[0]||'gray';
+ var counts=S.plan.washDays.map(function(d){return[S.plan.baskets.filter(function(b){return b.days.indexOf(d)>-1}).length,d]}).sort(function(a,b){return a[0]-b[0]||a[1]-b[1]});
+ var b={id:rid(),name:'New person',kind:'kid',days:[counts.length?counts[0][1]:0],sock:c,hang:''};S.plan.baskets.push(b);changed();drawPlan();$('n'+b.id).focus();$('n'+b.id).select()};
+$('spread').onclick=function(){
+ var d=S.plan.washDays;if(!d.length)return say('planMsg','Pick at least one laundry day first.',true);
+ var bs=S.plan.baskets.filter(function(b){return b.kind!=='linens'}).concat(S.plan.baskets.filter(function(b){return b.kind==='linens'})),n=bs.length;
+ bs.forEach(function(b,i){b.days=[d[n<=d.length?Math.floor(i*d.length/n):i%d.length]]});
+ changed();drawPlan();say('planMsg',n>d.length?'Some days have more than one load. Add a laundry day if you can.':'')};
+$('usePlan').onclick=function(){
+ var none=S.plan.baskets.filter(function(b){return!b.days.length});
+ if(none.length)return say('planMsg','Pick a wash day for '+listy(none.map(function(b){return b.name}))+'.',true);
+ say('planMsg','');S.saved=true;S.since=S.since||iso(new Date());if(S.code)S.dirty=true;keep();drawToday();drawFamily();sync();$('today').scrollIntoView();toast('Your week is saved on this device.')};
+
+/* swap */
+function basket(x,label,c,fill){var h=Math.round(fill*92),o='';for(var i=0;i<5;i++)o+='<path d="M'+(x+22+i*32)+' '+(176-h)+'q16 -'+(12+i%2*10)+' 34 0v'+(h+6)+'h-34z" fill="'+['#1F4FD8','#FFD02E','#fff','#D93A32','#33A06F'][i]+'" '+P+'/>';
+ return'<g>'+(h>4?o:'')+'<path d="M'+x+' 110h208l-18 82H'+(x+18)+'z" fill="'+c+'" fill-opacity=".86" '+P+'/><path d="M'+(x-6)+' 100h220v16H'+(x-6)+'z" fill="#fff" '+P+'/><rect x="'+(x+54)+'" y="134" width="100" height="36" rx="5" fill="#fff" '+P+'/><text x="'+(x+104)+'" y="159" text-anchor="middle" font-family="Figtree,Arial,sans-serif" font-weight="700" font-size="20" fill="#12235A">'+label+'</text></g>'}
+function drawSwap(){
+ var v=+$('swapDay').value,full=1.7,c=v===7?1:1-v/7*.92,d=v===7?0:v/7;
+ $('swapArt').innerHTML='<svg viewBox="0 0 560 206" role="img" aria-label="A clean basket and a dirty basket">'+basket(40,'Clean','#BFE0F8',c*full)+basket(314,'Dirty','#FFE27A',d*full)+'</svg>';
+ $('swapText').textContent=v===0?'Monday: wash day is over. Clean is full, dirty is empty.':v===7?'Monday again: wash what is in Dirty, dump it in Clean, put both baskets back. Done.':DL[v]+': '+(v<3?'worn clothes start to pile up in the dirty basket.':v<6?'halfway. Grab clothes straight from the clean basket.':'clean is nearly empty. Perfect timing for tomorrow.')}
+$('swapDay').oninput=drawSwap;
+
+/* math */
+var loadsTouched=false;
+function loads(){if(!loadsTouched){var n=0;S.plan.baskets.forEach(function(b){n+=b.days.length});$('mLoads').value=Math.max(1,n)}math()}
+function math(){var l=+$('mLoads').value,a=+$('mNow').value,b=+$('mNew').value,h=Math.round(l*(a-b)*52/60);$('vLoads').textContent=l;$('vNow').textContent=a;$('vNew').textContent=b;
+ $('mHours').textContent=h>0?h+(h===1?' hour':' hours'):'Even';$('mSay').textContent=h>0?'back every year. That is '+(l*(a-b))+' minutes a week you are not standing over a pile.':'No time saved with those numbers. The kids doing their own is still a win.'}
+$('mLoads').oninput=function(){loadsTouched=true;math()};$('mNow').oninput=$('mNew').oninput=math;
+
+/* shop */
+function amazon(p,q){
+ if(p&&p.link){try{var u=new URL(p.link);if(u.protocol==='https:'&&/(^|\.)amazon\.com$/.test(u.hostname)){u.searchParams.set('tag',AMAZON_TAG);return u.href}}catch(e){}}
+ return'https://www.amazon.com/s?k='+encodeURIComponent(q||p.search||p.name).replace(/%20/g,'+')+'&tag='+encodeURIComponent(AMAZON_TAG)}
+function shopLink(text,p,q){return el('a',{href:amazon(p,q),target:'_blank',rel:'sponsored nofollow noopener',text:text,onclick:function(){event_('shop click',p.name)}})}
+function drawShop(){
+ var ppl=S.plan.baskets.filter(function(b){return b.kind!=='linens'});
+ ['Start','Surprise'].forEach(function(g){
+  var box=$('items'+g);box.textContent='';
+  PRODUCTS.filter(function(p){return p.group===g}).forEach(function(p){
+   var m=/^(\d+)( packs?)? per person$/i.exec(p.qty||''),n=m?m[1]*ppl.length:0,got=S.plan.have.indexOf(p.name)>-1;
+   var qty=m?'For your '+ppl.length+(ppl.length===1?' person: ':' people: ')+n+(m[2]?(n===1?' pack':' packs'):''):p.qty;
+   var act=el('div',{className:'act'});
+   if(p.id==='socks'&&!p.link){var sl=el('div',{className:'socklinks'});ppl.forEach(function(b){sl.append(shopLink(b.name+': '+(b.sock||'gray')+' socks (paid link)',p,(b.sock||'gray')+' crew socks '+(b.kind==='kid'?'kids ':'')+'12 pack'))});act.append(sl)}
+   else act.append(shopLink('See on Amazon (paid link)',p));
+   act.append(el('label',{className:'have'},[el('input',{type:'checkbox',checked:got,'aria-label':'We have '+p.name,onchange:function(){flip(S.plan.have,p.name,this.checked);this.closest('.item').classList.toggle('got',this.checked);if(S.code)S.dirty=true;keep();later()}}),'We have this']));
+   box.append(el('div',{className:'item'+(got?' got':'')},[svg(icon(p.id)),el('div',{},[el('h3',{text:p.name}),el('p',{className:'why',text:p.why}),el('p',{className:'qty',text:qty||''}),act])]))})})}
+
+function drawSetup(){var box=$('setup');box.textContent='';SETUP.forEach(function(s){box.append(el('label',{},[el('input',{type:'checkbox',checked:S.plan.setup.indexOf(s[0])>-1,onchange:function(){flip(S.plan.setup,s[0],this.checked);if(S.code)S.dirty=true;keep();later()}}),el('span',{},[el('strong',{text:s[1]}),el('br'),s[2]])]))})}
+
+/* print */
+function doPrint(kids,title){var p=$('print'),t=document.title;p.textContent='';kids.forEach(function(k){p.append(k)});document.title=title;window.print();document.title=t}
+$('pChart').onclick=function(){
+ var rows=[];DL.forEach(function(d,i){var bs=S.plan.baskets.filter(function(b){return b.days.indexOf(i)>-1});
+  (bs.length?bs:[null]).forEach(function(b){var cells=[el('td',{className:'big',text:d}),el('td',{className:'big',text:b?b.name:'Catch up'}),el('td',{text:!b?'':b.kind==='linens'?'Roll towels, remake beds':(b.sock?b.sock+' socks. ':'')+'Hang: '+(b.hang||'nothing')})];
+   for(var w=0;w<4;w++)cells.push(el('td',{},b?[0,1,2,3].map(function(){return el('span',{className:'bx'})}):[]));rows.push(el('tr',{},cells))})});
+ var head=el('tr',{},['Day','Whose load','Notes','Week 1','Week 2','Week 3','Week 4'].map(function(h){return el('th',{text:h})}));
+ doPrint([el('h1',{text:S.plan.title?S.plan.title+' laundry week':'Our laundry week'}),el('table',{},[el('thead',{},[head]),el('tbody',{},rows)]),
+  el('p',{className:'foot',text:'The four boxes: 1 wash, 2 dry (empty the lint screen), 3 dump in the clean basket, 4 reset: both baskets back in their spots.'}),el('p',{className:'foot',text:'Missed your day? Use the next catch-up day.'})],'Laundry week')};
+$('pLabels').onclick=function(){
+ var g=el('div',{className:'labels'});S.plan.baskets.forEach(function(b){['Clean','Dirty'].forEach(function(w){if(b.kind==='linens'&&w==='Clean')return;
+  g.append(el('div',{className:'lbl '+w.toLowerCase()},[svg(b.kind==='linens'?towel(0):sock(color(b),0)),el('div',{className:'nm',text:b.name}),el('div',{className:'wd',text:w}),el('div',{text:w==='Dirty'&&b.days.length?'Wash day: '+listy(b.days.map(function(d){return DL[d]})):w==='Dirty'?'':'Wear these. No folding.'})]))})});
+ doPrint([g],'Basket labels')};
+
+/* calendar file */
+$('calTime').value=S.calTime;
+$('calBtn').onclick=function(){
+ var t=$('calTime').value||'07:00';S.calTime=t;keep();
+ var T=t.replace(':','')+'00',by=['MO','TU','WE','TH','FR','SA','SU'],e=function(s){return s.replace(/([\;,])/g,'\\$1')};
+ var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Laundry Loop//EN'],stamp=new Date().toISOString().replace(/[-:]|\.\d+/g,'');
+ S.plan.baskets.forEach(function(b){b.days.forEach(function(d){
+  var n=new Date(),x=new Date(n.getFullYear(),n.getMonth(),n.getDate()+(d-dow(n)+7)%7),st=iso(x).replace(/-/g,'')+'T'+T;
+  L.push('BEGIN:VEVENT','UID:'+b.id+'-'+d+'-'+Date.now()+'@laundryloop','DTSTAMP:'+stamp,'DTSTART:'+st,'DURATION:PT15M','RRULE:FREQ=WEEKLY;BYDAY='+by[d],'SUMMARY:'+e('Laundry: '+b.name),'DESCRIPTION:'+e('Wash, dry, dump, reset.'),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+e('Laundry: '+b.name),'TRIGGER:PT0M','END:VALARM','END:VEVENT')})});
+ L.push('END:VCALENDAR');
+ if(L.length<5)return toast('Pick a wash day for someone first.');
+ var a=el('a',{href:URL.createObjectURL(new Blob([L.join('\r\n')+'\r\n'],{type:'text/calendar'})),download:'laundry-days.ics'});document.body.append(a);a.click();a.remove();toast('Open the file to add your wash days.')};
+
+/* timer */
+var ac,rung=false;
+function start(m){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}S.timer=Date.now()+m*6e4;rung=false;keep();drawClock()}
+$('tWash').onclick=function(){start(45)};$('tDry').onclick=function(){start(50)};
+$('tPlus').onclick=function(){if(S.timer>Date.now()){S.timer+=3e5;keep();drawClock()}else start(5)};
+$('tMinus').onclick=function(){if(S.timer){S.timer=Math.max(Date.now(),S.timer-3e5);keep();drawClock()}};
+$('tStop').onclick=function(){S.timer=0;keep();drawClock()};
+function ring(){if(navigator.vibrate)navigator.vibrate([400,200,400]);if(!ac)return;for(var i=0;i<6;i++){var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=i%2?660:880;g.gain.value=.25;o.connect(g).connect(ac.destination);o.start(ac.currentTime+i*.4);o.stop(ac.currentTime+i*.4+.25)}}
+var baseTitle=document.title;
+function drawClock(){var c=$('clock'),s=Math.ceil((S.timer-Date.now())/1000);
+ if(!S.timer){c.textContent='0:00';document.title=baseTitle;return}
+ if(s<=0){c.textContent='Move it';if(!rung){rung=true;document.title='Laundry is done';ring()}return}
+ c.textContent=Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
+var shown=iso(new Date());
+setInterval(function(){if(S.timer)drawClock();if(iso(new Date())!==shown){shown=iso(new Date());drawWeek();drawToday()}},1000);
+
+/* connection to the Google Sheet */
+function api(q){return fetch(API_URL,{method:'POST',body:JSON.stringify(q)}).then(function(r){return r.json()})}
+function event_(w,d){if(!API_URL)return;try{fetch(API_URL,{method:'POST',keepalive:true,body:JSON.stringify({action:'event',what:w,detail:d||''})}).catch(function(){})}catch(e){}}
+var busy=false,again=false,canCreate=true,canLogin=false;
+function adopt(r,usedPlan){
+ S.code=r.code;S.rev=r.rev;S.reminder=r.reminder;S.login=r.login||'';S.saved=true;S.since=S.since||iso(new Date());S.ticks=r.ticks||{};
+ S.ops.forEach(function(o){var d=S.ticks[o.date]||(S.ticks[o.date]={}),v=d[o.id]||0;d[o.id]=o.on?v|1<<o.step:v&~(1<<o.step)});
+ if(!S.dirty){var diff=JSON.stringify(r.plan)!==JSON.stringify(S.plan);S.plan=r.plan;
+  if(diff&&!($('plan').contains(document.activeElement)&&/INPUT|SELECT/.test(document.activeElement.tagName)))drawPlan()}
+ keep()}
+function sync(){
+ if(!API_URL||!S.code)return Promise.resolve();if(busy){again=true;return Promise.resolve()}
+ busy=true;var code=S.code,n=S.ops.length,send=S.dirty;S.dirty=false;
+ return api({action:'sync',code:code,rev:S.rev,ops:S.ops.slice(0,300),plan:send?S.plan:undefined}).then(function(r){
+  if(S.code!==code)return;
+  if(!r.ok){if(r.missing){S.code='';S.ops=[];S.reminder=null;keep();drawFamily();say('shareMsg','This family board was deleted. Your plan is still on this phone.',true)}else{if(send)S.dirty=true;$('syncSay').textContent=r.error}return}
+  S.ops.splice(0,Math.min(n,300));if(r.conflict){S.dirty=false;toast('Someone else just changed the plan. Showing their version.')}
+  adopt(r);if(r.conflict)drawPlan();drawAll();$('syncSay').textContent='Up to date on every phone.';
+ }).catch(function(){if(S.code===code&&send)S.dirty=true;$('syncSay').textContent='No connection. Your changes are safe here and will be sent later.'})
+ .then(function(){keep();busy=false;if(again){again=false;return sync()}})}
+function drawAll(){drawWeek();drawToday();drawShop();drawSetup();loads();drawFamily()}
+function famUrl(){return location.origin+location.pathname+'#family='+S.code}
+function drawFamily(){
+ var on=!!API_URL;$('sharePanel').hidden=!on;$('noCode').style.display=S.code?'none':'grid';$('hasCode').hidden=!S.code;$('hasCode').style.display=S.code?'grid':'none';
+ $('loginSoon').hidden=canLogin;$('loginBox').hidden=!canLogin;$('loginBox').style.display=canLogin?'grid':'none';
+ $('navLog').hidden=!on||!(canLogin||S.code);$('navLog').textContent=S.code?'Account':'Log in';$('heroLog').hidden=!on||!canLogin||!!S.code;
+ if(!canCreate&&canLogin){document.querySelector('.pick').hidden=true;document.querySelector('[name=mode][value=old]').checked=true}
+ $('shareTitle').textContent=S.code?'Your family account':'Your family login';
+ if(S.code){$('famLink').textContent=famUrl();$('loginSay').textContent=S.login?'Logged in as '+S.login+'. Use the same email and password on every phone.':'This board has no login yet. Add one so you can get back in from any phone.';$('setSum').textContent=S.login?'Change email or password':'Add a login';$('curBox').hidden=!S.login;$('setBox').hidden=!canLogin}
+ mode();
+ var r=S.reminder;$('mailBox').hidden=!(on&&S.code&&r&&(r.ready||r.on));$('mailBox').style.display=$('mailBox').hidden?'none':'grid';
+ if(r){$('mailOff').style.display=r.on?'none':'grid';$('mailOn').hidden=!r.on;if(r.on)$('mailSay').textContent='On for '+r.email+', '+(r.hour>12?r.hour-12+' PM the night before':r.hour+' AM that morning')+'.'}}
+function work(btn,msgId,q,ok){btn.disabled=true;say(msgId,'One moment...');return api(q).then(function(r){if(!r.ok)return say(msgId,r.error,true);say(msgId,'');ok(r)}).catch(function(){say(msgId,'No connection. Check your internet and try again.',true)}).then(function(){btn.disabled=false})}
+function isNew(){return document.querySelector('[name=mode]:checked').value==='new'}
+function mode(){var n=isNew();$('modeSay').textContent=n?'One login for the whole household, set up by a grown-up. It saves the plan you made above.':'Opens your family board on this device.';$('lGo').textContent=n?'Create our login':'Log in';$('lPass').autocomplete=n?'new-password':'current-password'}
+document.querySelectorAll('[name=mode]').forEach(function(x){x.onchange=function(){say('shareMsg','');mode()}});
+$('heroLog').onclick=$('navLog').onclick=function(){if(!S.code){document.querySelector('[name=mode][value=old]').checked=true;mode()}};
+$('lShow').onchange=function(){$('lPass').type=this.checked?'text':'password'};
+$('logForm').onsubmit=function(e){e.preventDefault();
+ var n=isNew(),q={action:n?'signup':'login',email:$('lEmail').value,password:$('lPass').value};
+ if(n){if(q.password.length<8)return say('shareMsg','Use a password with at least 8 characters.',true);
+  var none=S.plan.baskets.filter(function(b){return!b.days.length});if(none.length)return say('shareMsg','Pick a wash day for '+none[0].name+' first.',true);q.plan=S.plan;q.ticks=S.ticks}
+ else if(S.saved&&!confirm('Log in? Your family board replaces the plan on this device.'))return;
+ work($('lGo'),'shareMsg',q,function(r){var t=S.timer,c=S.calTime;if(!n)S=fresh();S.timer=t;S.calTime=c;S.ops=[];S.dirty=false;adopt(r);$('lPass').value='';$('lShow').checked=false;$('lPass').type='password';drawPlan();drawAll();$(n?'family':'today').scrollIntoView();toast(n?'Your login is ready. Use it on every phone.':'Welcome back.')})};
+$('setForm').onsubmit=function(e){e.preventDefault();work($('sGo'),'shareMsg',{action:'setlogin',code:S.code,email:$('sEmail').value,password:$('sPass').value,current:$('sCur').value},function(r){S.login=r.login;keep();$('sPass').value=$('sCur').value='';$('setBox').open=false;drawFamily();toast('Login saved.')})};
+$('tell').onclick=function(){var u=location.origin+location.pathname;if(navigator.share)navigator.share({title:'Laundry Loop',text:'Less sorting, less matching, less folding. Create your free family laundry plan.',url:u}).catch(function(){});else navigator.clipboard.writeText(u).then(function(){toast('Website address copied.')},function(){toast(u)})};
+function openBoard(code,btn){
+ if(S.code===code)return sync();
+ if(S.saved&&!confirm('Open this family board? It replaces the plan on this device.'))return;
+ var b=btn||$('openCode');work(b,'shareMsg',{action:'sync',code:code},function(r){var t=S.timer,c=S.calTime;S=fresh();S.timer=t;S.calTime=c;adopt(r);drawPlan();drawAll();$('today').scrollIntoView();toast('Your family board is open.')})
+ .then(function(){if(S.code!==code)$('family').scrollIntoView()})}
+$('openCode').onclick=function(){var c=$('codeIn').value.trim().toUpperCase(),m=/FAMILY=([A-Z0-9-]+)/.exec(c);if(m)c=m[1];if(!c)return say('shareMsg','Type the code first.',true);openBoard(c,this)};
+$('copyLink').onclick=function(){navigator.clipboard.writeText(famUrl()).then(function(){toast('Link copied.')},function(){toast('Press and hold the link to copy it.')})};
+$('shareLink').onclick=function(){if(navigator.share)navigator.share({title:'Our laundry board',url:famUrl()}).catch(function(){});else $('copyLink').click()};
+$('leave').onclick=function(){if(!confirm(S.login?'Log out on this device?':'This board has no login. Without its link you cannot get back in. Log out anyway?'))return;S=fresh();keep();drawPlan();drawAll();toast('Logged out.')};
+$('wipe').onclick=function(){if(!confirm('Delete this board for everyone in the family? This cannot be undone.'))return;work(this,'shareMsg',{action:'delete',code:S.code},function(){S=fresh();keep();drawPlan();drawAll();toast('Deleted for everyone.')})};
+$('mailGo').onclick=function(){var tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){}
+ work(this,'mailMsg',{action:'remind',code:S.code,email:$('email').value,hour:+$('hour').value,tz:tz},function(){$('pinBox').hidden=false;say('mailMsg','Code sent. Check your email, and the spam folder too.');$('pin').focus()})};
+$('pinGo').onclick=function(){work(this,'mailMsg',{action:'confirm',code:S.code,pin:$('pin').value},function(r){S.reminder=r.reminder;keep();$('pinBox').hidden=true;$('pin').value=$('email').value='';drawFamily();toast('Reminders are on.')})};
+$('mailStop').onclick=function(){work(this,'mailMsg',{action:'stop',code:S.code},function(r){S.reminder=r.reminder;keep();drawFamily();toast('Reminders are off.')})};
+function hash(){var m=/^#family=([A-Za-z0-9-]+)$/.exec(location.hash);if(!m)return false;history.replaceState(null,'',location.pathname+location.search);
+ if(!API_URL){toast('This board is not connected yet. Ask the person who sent the link.');return true}openBoard(m[1].toUpperCase());return true}
+addEventListener('hashchange',hash);
+
+drawPlan();drawAll();drawSwap();drawClock();
+try{var pc=JSON.parse(localStorage.getItem(KEY+'.shop'));if(pc&&pc.length){PRODUCTS=pc;drawShop()}}catch(e){}
+if(API_URL){
+ fetch(API_URL+'?action=products').then(function(r){return r.json()}).then(function(r){if(!r.ok)return;canCreate=r.canCreate!==false;canLogin=!!r.login;drawFamily();if(r.products&&r.products.length){PRODUCTS=r.products;try{localStorage.setItem(KEY+'.shop',JSON.stringify(PRODUCTS))}catch(e){}drawShop()}}).catch(function(){});
+ try{if(!sessionStorage.getItem('seen')){sessionStorage.setItem('seen','1');event_('visit')}}catch(e){}
+ var stop=new URLSearchParams(location.search).get('stop');
+ if(stop){history.replaceState(null,'',location.pathname+location.hash);if(confirm('Stop laundry day emails?'))api({action:'stop',key:stop}).then(function(r){toast(r.ok?'Emails are off.':r.error);sync()}).catch(function(){toast('No connection. Open the link again in a minute.')})}
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)sync()});
+ addEventListener('online',sync);setInterval(function(){if(!document.hidden)sync()},60000);
+}
+if(!hash())sync();
+})();
+</script>
+</body>
+</html>

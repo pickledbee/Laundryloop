@@ -66,7 +66,7 @@ footer{background:var(--ink);color:#fff;padding:36px 0;font-size:.97rem}footer p
 </style>
 </head>
 <body>
-<header><div class="wrap"><a class="brand" href="#top">The Doom Bin</a><nav aria-label="Main"><a href="#board">Board</a><a href="#rules">Rules</a><a href="#shop">Shop</a><a href="../home/">Home</a></nav></div></header>
+<header><div class="wrap"><a class="brand" href="#top">The Doom Bin</a><nav aria-label="Main"><a href="#board">Board</a><a href="#rules">Rules</a><a href="#shop">Shop</a><a href="../">Home</a></nav></div></header>
 <main>
 <section id="top"><div class="wrap hero">
  <div><h1>Left it out? The bin has it now.</h1><p class="lead">Every night, anything left in a shared room goes into its owner's bin. They get it back by doing a two-minute chore. You don't have to say a word.</p>
@@ -110,7 +110,7 @@ footer{background:var(--ink);color:#fff;padding:36px 0;font-size:.97rem}footer p
  <div class="row" style="margin-top:18px"><button class="btn plain" id="pLabels" type="button">Bin and tote labels</button><button class="btn plain" id="pCards" type="button">Chore cards</button><button class="btn plain" id="pRules" type="button">Rules for the wall</button></div>
 </div></section>
 
-<section id="share"><div class="wrap"><h2 id="shareHead">Use it on every phone</h2><p class="lead" id="shareSay"></p><div class="row" style="margin-top:18px"><a class="btn" id="shareBtn" href="../#family">Log in or sign up</a></div></div></section>
+<section id="share"><div class="wrap"><h2 id="shareHead">Use it on every phone</h2><p class="lead" id="shareSay"></p><div class="row" style="margin-top:18px"><a class="btn" id="shareBtn" href="../laundry/#family">Log in or sign up</a></div></div></section>
 
 <section id="shop" style="padding-bottom:30px"><div class="wrap"><h2>What you need to start</h2><p class="paid">As an Amazon Associate I earn from qualifying purchases. Every Amazon link on this page is a paid link.</p><div class="items" id="shopA"></div></div></section>
 <section id="shop2"><div class="wrap"><h2>What fixes the mess at its source</h2><p class="lead">If the same things land in the bin every night, they probably don't have a home yet.</p><div class="items" id="shopB"></div></div></section>
@@ -123,7 +123,7 @@ footer{background:var(--ink);color:#fff;padding:36px 0;font-size:.97rem}footer p
  <details><summary>Who can see our board?</summary><p>Without a login, it stays in this browser on this device. With a family login, it is saved in the site owner's private Google Sheet so your phones can share it, and the owner can see it there. Nicknames are fine.</p></details>
 </div></section>
 </main>
-<footer><div class="wrap"><p>As an Amazon Associate I earn from qualifying purchases. Links to Amazon are paid links, and they cost you nothing extra.</p><p><a href="../home/">All our systems</a> &nbsp; <a href="../">Laundry Loop</a></p></div></footer>
+<footer><div class="wrap"><p>As an Amazon Associate I earn from qualifying purchases. Links to Amazon are paid links, and they cost you nothing extra.</p><p>The Doom Bin, from <a href="../">House Truce</a>. &nbsp; <a href="../laundry/">Laundry Loop</a></p></div></footer>
 <dialog id="dlg" aria-labelledby="dTitle"><h3 id="dTitle"></h3><div class="chore" id="dChore"></div><div class="clock" id="dClock"></div><div class="row"><button class="btn" id="dGo" type="button">Start the timer</button><button class="btn plain" id="dAgain" type="button">Draw another</button></div><div class="row" style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px"><button class="btn" id="dDone" type="button">Chore done, give it back</button><button class="link" id="dClose" type="button">Not now</button></div></dialog>
 <div id="toast" role="status" hidden></div><div id="print"></div>
 <script>
