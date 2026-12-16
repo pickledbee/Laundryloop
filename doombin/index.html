@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Google Tag Manager. It stays off when the address holds a private family link, so those codes are never sent to Google. -->
+<script>
+if(!/#family=|[?&]stop=/i.test(location.href)){(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f)})(window,document,'script','dataLayer','GTM-WZHXSKXB')}
+</script>
 <script>
 var API_URL = "https://script.google.com/macros/s/AKfycbwW-uHU2r5u8Nv4tF_zqnXoiwq_TwyGgIp7a1JmNyDESJzBgTDYQqCsZH2EhXpjKrgm/exec";
 var AMAZON_TAG = "bumblepickleb-20";
@@ -123,7 +127,7 @@ footer{background:var(--ink);color:#fff;padding:36px 0;font-size:.97rem}footer p
  <details><summary>Who can see our board?</summary><p>Without a login, it stays in this browser on this device. With a family login, it is saved in the site owner's private Google Sheet so your phones can share it, and the owner can see it there. Nicknames are fine.</p></details>
 </div></section>
 </main>
-<footer><div class="wrap"><p>As an Amazon Associate I earn from qualifying purchases. Links to Amazon are paid links, and they cost you nothing extra.</p><p>The Doom Bin, from <a href="../">House Truce</a>. &nbsp; <a href="../laundry/">Laundry Loop</a></p></div></footer>
+<footer><div class="wrap"><p>As an Amazon Associate I earn from qualifying purchases. Links to Amazon are paid links, and they cost you nothing extra.</p><p>We use Google Analytics to count visits and see which pages help. We never send it your family's names, plans or private link.</p><p>The Doom Bin, from <a href="../">House Truce</a>. &nbsp; <a href="../laundry/">Laundry Loop</a></p></div></footer>
 <dialog id="dlg" aria-labelledby="dTitle"><h3 id="dTitle"></h3><div class="chore" id="dChore"></div><div class="clock" id="dClock"></div><div class="row"><button class="btn" id="dGo" type="button">Start the timer</button><button class="btn plain" id="dAgain" type="button">Draw another</button></div><div class="row" style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px"><button class="btn" id="dDone" type="button">Chore done, give it back</button><button class="link" id="dClose" type="button">Not now</button></div></dialog>
 <div id="toast" role="status" hidden></div><div id="print"></div>
 <script>
