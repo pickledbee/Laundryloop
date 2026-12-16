@@ -33,7 +33,7 @@ header{position:sticky;top:0;z-index:5;background:var(--night);color:#fff}
 header .wrap{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:58px}header a{color:#fff;text-decoration:none;font-weight:600;padding:10px 7px}header .brand{font-family:var(--display);font-weight:400;font-size:1.2rem;padding-left:0;white-space:nowrap}
 @media (max-width:430px){header .wrap{padding:0 14px}header a{padding:10px 5px;font-size:.92rem}header .brand{font-size:1.02rem}}
 #top{background:var(--night);color:#fff;padding:34px 0 0;overflow:hidden}
-.hero{display:grid;gap:10px;align-items:end}.hero svg{width:100%;max-width:520px;margin:0 auto;display:block}
+.hero{display:grid;gap:10px;align-items:end}.heroPic{width:100%;max-width:460px;height:auto;margin:18px auto 40px;display:block;border-radius:18px;border:4px solid #fff}
 @media (min-width:860px){.hero{grid-template-columns:1.1fr 1fr}.hero>div{padding-bottom:70px}}
 @media (prefers-reduced-motion:no-preference){.lid{animation:blink 5s infinite}@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}.lid{transform-box:fill-box;transform-origin:center}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -42,13 +42,13 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:8
 .addbox{display:grid;gap:12px;margin:24px 0 8px;background:#fff;border:2px solid var(--ink);border-radius:12px;padding:16px}
 @media (min-width:700px){.addbox{grid-template-columns:1.6fr 1fr auto;align-items:end}}
 .bins{display:grid;gap:30px 26px;margin-top:26px}@media (min-width:640px){.bins{grid-template-columns:1fr 1fr}}@media (min-width:960px){.bins{grid-template-columns:repeat(3,1fr)}}
-.pbin>svg{width:min(100%,230px);display:block;margin:0 auto}.pbin h3{text-align:center;font-size:1.3rem}.pbin .st{text-align:center;font-weight:600;color:var(--mute);margin-bottom:8px}.pbin .st.good{color:#14693F}
+.pbin>img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;display:block;border-radius:14px 14px 0 0}.pbin h3{border-radius:0 0 14px 14px;padding:6px 10px;margin-bottom:6px}.pbin h3{text-align:center;font-size:1.3rem}.pbin .st{text-align:center;font-weight:600;color:var(--mute);margin-bottom:8px}.pbin .st.good{color:#14693F}
 .thing{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--line);padding:8px 0}.thing span{min-width:0;overflow-wrap:anywhere}.thing .btn{min-height:44px;padding:6px 12px;flex:none}
 .tote{margin-top:44px;background:#fff;border-radius:12px;padding:20px;border:2px dashed var(--ink)}
 dialog{border:2px solid var(--ink);border-radius:16px;padding:24px;max-width:min(440px,calc(100vw - 32px));width:100%;color:var(--ink)}dialog::backdrop{background:rgba(27,26,75,.65)}
 .chore{font-family:var(--display);font-size:2rem;line-height:1.1;margin:10px 0}.clock{font-family:var(--display);font-size:3rem}
 .steps{display:grid;gap:30px;margin-top:30px}@media (min-width:760px){.steps{grid-template-columns:1fr 1fr;gap:40px 56px}}
-.step{display:grid;grid-template-columns:auto 1fr;gap:16px}.num{font-family:var(--display);font-size:2.6rem;line-height:1;color:#C9501F}
+.step{display:grid;grid-template-columns:auto 1fr;gap:16px;align-content:start}.step img{grid-column:1/-1;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:14px}.num{font-family:var(--display);font-size:2.6rem;line-height:1;color:#C9501F}
 .never{background:#FFE4E1;border-left:8px solid #D93A32;padding:18px 20px;margin-top:36px}.never ul{margin:8px 0 0;padding-left:1.2em}
 details{border-top:1px solid var(--line)}summary{font-weight:700;padding:15px 0;cursor:pointer;font-size:1.08rem}details p{padding-bottom:16px;max-width:68ch}
 #rules textarea{min-height:170px}.grid2{display:grid;gap:22px;margin-top:22px}@media (min-width:760px){.grid2{grid-template-columns:1fr 1fr}}
@@ -71,7 +71,7 @@ footer{background:var(--ink);color:#fff;padding:36px 0;font-size:.97rem}footer p
 <section id="top"><div class="wrap hero">
  <div><h1>Left it out? The bin has it now.</h1><p class="lead">Every night, anything left in a shared room goes into its owner's bin. They get it back by doing a two-minute chore. You don't have to say a word.</p>
  <div class="row" style="margin-top:22px"><a class="btn" href="#board">Open our bins</a></div></div>
- <div id="heroArt"></div>
+ <img class="heroPic" src="pics/sweep.jpg" width="609" height="609" alt="A hand drops a phone and charger into a woven basket labeled Doom Bin, next to a gray hoodie">
 </div></section>
 
 <section id="board"><div class="wrap">
@@ -86,10 +86,10 @@ footer{background:var(--ink);color:#fff;padding:36px 0;font-size:.97rem}footer p
 <section id="how"><div class="wrap">
  <h2>How it works</h2>
  <div class="steps">
-  <div class="step"><div class="num">1</div><div><h3>The 8 PM sweep</h3><p>One quick lap of the shared rooms. Whatever is out goes in its owner's bin. No lecture, no arguing. Parents have a bin too.</p></div></div>
-  <div class="step"><div class="num">2</div><div><h3>The two-minute tax</h3><p>Want it back? Draw a quick chore, do it, and it's yours. Each thing costs one chore.</p></div></div>
-  <div class="step"><div class="num">3</div><div><h3>The deadline and the tote</h3><p>Anything unclaimed by the deadline moves to the donate tote. Getting it out of there costs a ten-minute chore. At the end of the month, you decide what really gets donated.</p></div></div>
-  <div class="step"><div class="num">4</div><div><h3>Empty bin, weekend perks</h3><p>An empty bin at the deadline unlocks the fun stuff: movie night, screen time, a treat. The bin decides, so you don't have to be the bad guy.</p></div></div>
+  <div class="step"><img src="pics/full.jpg" loading="lazy" width="480" height="360" alt="A hoodie and a charger in a basket labeled Doom Bin"><div class="num">1</div><div><h3>The 8 PM sweep</h3><p>One quick lap of the shared rooms. Whatever is out goes in its owner's bin. No lecture, no arguing. Parents have a bin too.</p></div></div>
+  <div class="step"><img src="pics/tax.jpg" loading="lazy" width="603" height="302" alt="A hand wipes a kitchen counter with a white cloth"><div class="num">2</div><div><h3>The two-minute tax</h3><p>Want it back? Draw a quick chore, do it, and it's yours. Each thing costs one chore.</p></div></div>
+  <div class="step"><img src="pics/tote.jpg" loading="lazy" width="704" height="693" alt="A canvas tote labeled Donate Tote, Unclaimed, filled with toys, books and a jacket"><div class="num">3</div><div><h3>The deadline and the tote</h3><p>Anything unclaimed by the deadline moves to the donate tote. Getting it out of there costs a ten-minute chore. At the end of the month, you decide what really gets donated.</p></div></div>
+  <div class="step"><img src="pics/perks.jpg" style="object-position:50% 78%" loading="lazy" width="639" height="1054" alt="Empty baskets under a bench with an All Clean sign while a family relaxes on the couch"><div class="num">4</div><div><h3>Empty bin, weekend perks</h3><p>An empty bin at the deadline unlocks the fun stuff: movie night, screen time, a treat. The bin decides, so you don't have to be the bad guy.</p></div></div>
  </div>
  <div class="never"><h3>Never goes in a bin</h3><ul><li>Medicine, inhalers, glasses, hearing aids or anything else someone needs to be safe and well</li><li>A young child's comfort toy</li><li>Homework, school laptops and things due back, like library books</li><li>Food and dirty dishes (those go to the kitchen)</li><li>A phone that is someone's only way to call for help</li></ul></div>
  <p class="lead"><strong>Before anything is donated,</strong> a parent looks through the tote. Keep what was borrowed, what was expensive and what would truly break a heart.</p>
@@ -191,11 +191,10 @@ function binArt(c,n,label){var junk='',J=[['M60 96q-6-46 26-44 22 2 20 46z','#4F
  J.slice(0,Math.min(5,n)).reverse().forEach(function(j){junk+='<path d="'+j[0]+'" fill="'+j[1]+'" '+ST+'/>'});
  var face=n?'<g class="lid"><circle cx="102" cy="142" r="17" fill="#fff" '+ST+'/><circle cx="158" cy="142" r="17" fill="#fff" '+ST+'/><circle cx="'+(n>3?105:102)+'" cy="138" r="7" fill="#1B1A4B"/><circle cx="'+(n>3?155:158)+'" cy="138" r="7" fill="#1B1A4B"/></g>'+(n>3?'<path d="M108 182q22-16 44 0" fill="none" '+ST+'/>':'<path d="M112 178h36" fill="none" '+ST+'/>'):'<path d="M86 144q16 12 32 0M142 144q16 12 32 0" fill="none" '+ST+'/><path d="M112 172q18 16 36 0" fill="none" '+ST+'/>';
  return'<svg viewBox="0 0 260 226" role="img" aria-label="'+(n?'A bin with '+n+(n===1?' thing':' things')+' in it':'An empty, sleeping bin')+'">'+junk+'<path d="M30 92h200l-20 122H50z" fill="'+c+'" '+ST+'/><path d="M20 84h220v20H20z" fill="#fff" '+ST+'/>'+face+'</svg>'}
-$('heroArt').innerHTML='<svg viewBox="0 0 520 400" aria-hidden="true"><rect x="300" y="20" width="170" height="150" rx="6" fill="#2E2C70" stroke="#fff" stroke-width="5"/><path d="M385 20v150M300 95h170" stroke="#fff" stroke-width="5"/><circle cx="428" cy="58" r="20" fill="#FFD02E"/><circle cx="60" cy="70" r="42" fill="#fff"/><path d="M60 70V46M60 70l-16 12" stroke="#1B1A4B" stroke-width="5" stroke-linecap="round"/><path d="M0 372h520v28H0z" fill="#3B3890"/><g transform="translate(60 78) scale(1.42)">'+binArt('#FF8A5B',5).replace(/<svg[^>]*>|<\/svg>/g,'')+'</g><path d="M424 372q4-26 34-24l34 8q14 6 12 16z" fill="#5CC08B" '+ST+'/></svg>';
 
 function draw(){
  var b=S.bin,now=new Date(),dl=lastDeadline(),since=(now-dl)/36e5,late=things(null,'bin').filter(function(i){return b.items[i].d<stamp(dl)}),month=stamp(now).slice(0,7),give=things(null,'tote').filter(function(i){return b.items[i].d.slice(0,7)<month}),total=things(null,'bin').length;
- $('boardTitle').textContent=total?total+(total===1?' thing is':' things are')+' in the bins':'The bins are asleep';
+ $('boardTitle').textContent=total?total+(total===1?' thing is':' things are')+' in the bins':'The bins are empty';
  $('boardSay').textContent='Deadline: '+DL[b.day]+' at '+hr(b.hour)+'. '+(total?'Each thing costs one two-minute chore.':'Nothing was left out. Add something after tonight\'s sweep.');
  var al=$('alerts');al.textContent='';
  if(late.length)al.append(el('div',{className:'alert'},[el('strong',{text:'The deadline passed with '+late.length+(late.length===1?' thing':' things')+' still in the bins.'}),el('div',{className:'row'},[el('button',{type:'button',className:'btn plain',text:'Move to the donate tote',onclick:function(){late.forEach(function(i){applyBin_(S.bin,{t:'tote',id:i,d:stamp(new Date())},clean);S.ops.push({t:'tote',id:i,d:stamp(new Date())})});keep();draw();sync();toast('Moved to the tote.')}})])]));
@@ -203,7 +202,7 @@ function draw(){
  var w=$('who'),pick=w.value;w.textContent='';b.people.forEach(function(p){w.append(el('option',{value:p.id,text:p.name}))});if(b.people.some(function(p){return p.id===pick}))w.value=pick;
  var box=$('bins');box.textContent='';
  b.people.forEach(function(p){var L=things(p.id,'bin'),perk=!L.length&&since<54&&b.ready;
-  box.append(el('div',{className:'pbin'},[svg(binArt(CO[p.color%8],L.length)),el('h3',{text:p.name}),el('p',{className:'st'+(L.length?'':' good'),text:L.length?L.length+(L.length===1?' thing to win back':' things to win back'):perk?'Empty at the deadline. Perks unlocked!':'Empty. On track for weekend perks.'})].concat(L.map(function(i){return row(i,'Win it back',function(){ask(i)})}))))});
+  box.append(el('div',{className:'pbin'},[el('img',{src:L.length?'pics/full.jpg':'pics/empty.jpg',width:480,height:360,alt:L.length?'A full Doom Bin':'Empty bins on a tidy bench'}),el('h3',{text:p.name,style:'background:'+CO[p.color%8]}),el('p',{className:'st'+(L.length?'':' good'),text:L.length?L.length+(L.length===1?' thing to win back':' things to win back'):perk?'Empty at the deadline. Perks unlocked!':'Empty. On track for weekend perks.'})].concat(L.map(function(i){return row(i,'Win it back',function(){ask(i)})}))))});
  var t=things(null,'tote'),T=$('tote');T.textContent='';$('toteSay').textContent=t.length?'Getting something out costs a ten-minute chore.':'Empty. Unclaimed things land here after the deadline.';
  t.forEach(function(i){var r=row(i,'Rescue it',function(){ask(i)},who(b.items[i].w));if(give.indexOf(i)>-1)r.append(el('button',{type:'button',className:'btn plain',text:'Donate',onclick:function(){if(confirm('Donate '+b.items[i].n+'? A parent should say yes to this one.'))change({t:'give',id:i})}}));T.append(r)});
  var L=laundry();if(remote&&L.code){$('shareHead').textContent='Your family shares this board';$('shareSay').textContent='Changes show up on every phone that is logged in to your family account.';$('shareBtn').textContent='Manage our account'}
