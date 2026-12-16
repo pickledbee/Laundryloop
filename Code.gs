@@ -24,8 +24,8 @@ var T = {
   hist: 'Week History', prod: 'Products', insta: 'Instagram Posts', set: 'Settings', fam: 'Families', act: 'Activity'
 };
 var FAM_HEAD = ['Family code', 'Created', 'Last active', 'Baskets', 'Loads finished', 'Version', 'Plan (do not edit)', 'Check marks (do not edit)',
-  'Reminder email', 'Reminder status', 'Reminder hour', 'Time zone', 'Last reminder sent', 'Stop key', 'Login email', 'Login salt (do not edit)', 'Password, scrambled (do not edit)', 'Doom Bin (do not edit)'];
-var F = { code: 0, created: 1, active: 2, baskets: 3, loads: 4, rev: 5, plan: 6, ticks: 7, email: 8, status: 9, hour: 10, tz: 11, sent: 12, stop: 13, login: 14, salt: 15, hash: 16, bin: 17 };
+  'Reminder email', 'Reminder status', 'Reminder hour', 'Time zone', 'Last reminder sent', 'Stop key', 'Login email', 'Login salt (do not edit)', 'Password, scrambled (do not edit)', 'Doom Bin (do not edit)', 'Mornings (do not edit)'];
+var F = { code: 0, created: 1, active: 2, baskets: 3, loads: 4, rev: 5, plan: 6, ticks: 7, email: 8, status: 9, hour: 10, tz: 11, sent: 12, stop: 13, login: 14, salt: 15, hash: 16, bin: 17, morn: 18 };
 var DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 var PRODUCTS = [
@@ -549,7 +549,7 @@ function buildFamilies_(sh) {
 function famHeaders_(sh) {
   sh.getRange(1, 1, 1, FAM_HEAD.length).setValues([FAM_HEAD]);
   head_(sh.getRange(1, 1, 1, FAM_HEAD.length));
-  sh.getRange(2, F.login + 1, sh.getMaxRows() - 1, 4).setNumberFormat('@').setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);
+  sh.getRange(2, F.login + 1, sh.getMaxRows() - 1, 5).setNumberFormat('@').setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);
   sh.setColumnWidth(F.login + 1, 220);
 }
 
@@ -650,7 +650,7 @@ function startNewWeek(week) {
 
 function doGet(e) {
   var a = e && e.parameter && e.parameter.action;
-  if (a === 'products') return json_({ ok: true, products: readProducts_(), canCreate: canCreate_(), login: true, bin: true });
+  if (a === 'products') return json_({ ok: true, products: readProducts_(), canCreate: canCreate_(), login: true, bin: true, morning: true });
   return json_({ ok: true, app: SITE_NAME, message: 'The script is working.' });
 }
 
@@ -681,6 +681,7 @@ function handle_(q) {
       case 'setlogin': return apiSetLogin_(q);
       case 'sync': return apiSync_(q);
       case 'bin': return apiBin_(q);
+      case 'morning': return apiMorning_(q);
       case 'remind': return remindersReady_() ? apiRemind_(q) : { ok: false, error: 'Email reminders are not switched on yet. Use the calendar button instead.' };
       case 'confirm': return apiConfirm_(q);
       case 'stop': return apiStop_(q);
@@ -759,6 +760,53 @@ function applyBin_(b, o, clean) {
 }
 function newBin_() {
   return { ready: false, people: [], day: 4, hour: 18, quick: [], deep: [], perks: [], items: {}, done: { paid: 0, rescued: 0, given: 0 } };
+}
+
+/* ---------- MORNINGS ---------- */
+
+/** Applies a family's Mornings changes in order and sends back the latest board. */
+function apiMorning_(q) {
+  var f = findFamily_(q.code);
+  if (!f) return missing_();
+  var b = parse_(f.row[F.morn], null) || newMorning_(), ops = Array.isArray(q.ops) ? q.ops.slice(0, 200) : [];
+  ops.forEach(function (o) { applyMorning_(b, o, text_); });
+  if (ops.length) {
+    var out = JSON.stringify(b);
+    if (out.length > 45000) return { ok: false, error: 'That is too much to save.' };
+    f.row[F.morn] = out;
+    f.row[F.active] = new Date();
+    saveFamily_(f);
+  }
+  return { ok: true, morning: b };
+}
+
+function applyMorning_(b, o, clean) {
+  // b is one family's Mornings board, o is one change. The website and the Sheet both run this same code.
+  var id = /^[a-z0-9]{1,12}$/, time = /^([01]\d|2[0-3]):[0-5]\d$/;
+  if (!o || typeof o !== 'object') return b;
+  if (o.t === 'tick' && /^\d{4}-\d\d-\d\d$/.test(o.d) && id.test(o.p) && (o.k === 'n' || o.k === 's') && [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].indexOf(Number(o.i)) > -1) {
+    var day = Object.prototype.hasOwnProperty.call(b.done, o.d) ? b.done[o.d] : (b.done[o.d] = {});
+    var mine = Object.prototype.hasOwnProperty.call(day, o.p) ? day[o.p] : (day[o.p] = { n: 0, s: 0 });
+    mine[o.k] = o.on ? mine[o.k] | (1 << o.i) : mine[o.k] & ~(1 << o.i);
+    Object.keys(b.done).sort().slice(0, -14).forEach(function (d) { delete b.done[d]; }); // keeps the last 14 days
+  } else if (o.t === 'set' && o.set && typeof o.set === 'object') {
+    var s = o.set, num = function (v, lo, hi, alt) { v = Math.round(Number(v)); return v >= lo && v <= hi ? v : alt; };
+    var people = (Array.isArray(s.people) ? s.people : []).slice(0, 12).filter(function (p) { return p && id.test(p.id); })
+      .map(function (p) { return { id: p.id, name: clean(p.name, 24) || 'Someone', color: Math.abs(Number(p.color) || 0) % 8, leave: time.test(p.leave) ? p.leave : '07:45', extra: num(p.extra, 0, 60, 0) }; });
+    var steps = (Array.isArray(s.steps) ? s.steps : []).slice(0, 10).map(function (x) { return { n: clean(x && x.n, 40), m: num(x && x.m, 1, 90, 10) }; }).filter(function (x) { return x.n; });
+    var night = (Array.isArray(s.night) ? s.night : []).slice(0, 10).map(function (x) { return clean(x, 40); }).filter(String);
+    if (people.length) b.people = people;
+    if (steps.length) b.steps = steps;
+    if (night.length) b.night = night;
+    b.buffer = num(s.buffer, 0, 30, b.buffer);
+    var days = (Array.isArray(s.days) ? s.days : []).map(Number).filter(function (d, i, a) { return d >= 0 && d <= 6 && d % 1 === 0 && a.indexOf(d) === i; });
+    if (days.length) b.days = days.sort();
+    b.ready = true;
+  }
+  return b;
+}
+function newMorning_() {
+  return { ready: false, people: [], steps: [], night: [], buffer: 5, days: [0, 1, 2, 3, 4], done: {} };
 }
 
 /* ---------- FAMILY LOGINS ---------- */
@@ -857,7 +905,7 @@ function addFamily_(plan, ticks) {
   row[F.loads] = countDone_(ticks); row[F.rev] = 1; row[F.plan] = JSON.stringify(plan); row[F.ticks] = JSON.stringify(ticks);
   row[F.email] = ''; row[F.status] = 'off'; row[F.hour] = ''; row[F.tz] = ''; row[F.sent] = '';
   row[F.stop] = 'k' + Utilities.getUuid().replace(/-/g, '');
-  row[F.login] = ''; row[F.salt] = ''; row[F.hash] = ''; row[F.bin] = '';
+  row[F.login] = ''; row[F.salt] = ''; row[F.hash] = ''; row[F.bin] = ''; row[F.morn] = '';
   sh.appendRow(row);
   log_('new family', plan.baskets.length + ' baskets');
   return findFamily_(code);
