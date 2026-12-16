@@ -24,8 +24,8 @@ var T = {
   hist: 'Week History', prod: 'Products', insta: 'Instagram Posts', set: 'Settings', fam: 'Families', act: 'Activity'
 };
 var FAM_HEAD = ['Family code', 'Created', 'Last active', 'Baskets', 'Loads finished', 'Version', 'Plan (do not edit)', 'Check marks (do not edit)',
-  'Reminder email', 'Reminder status', 'Reminder hour', 'Time zone', 'Last reminder sent', 'Stop key', 'Login email', 'Login salt (do not edit)', 'Password, scrambled (do not edit)'];
-var F = { code: 0, created: 1, active: 2, baskets: 3, loads: 4, rev: 5, plan: 6, ticks: 7, email: 8, status: 9, hour: 10, tz: 11, sent: 12, stop: 13, login: 14, salt: 15, hash: 16 };
+  'Reminder email', 'Reminder status', 'Reminder hour', 'Time zone', 'Last reminder sent', 'Stop key', 'Login email', 'Login salt (do not edit)', 'Password, scrambled (do not edit)', 'Doom Bin (do not edit)'];
+var F = { code: 0, created: 1, active: 2, baskets: 3, loads: 4, rev: 5, plan: 6, ticks: 7, email: 8, status: 9, hour: 10, tz: 11, sent: 12, stop: 13, login: 14, salt: 15, hash: 16, bin: 17 };
 var DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 var PRODUCTS = [
@@ -549,7 +549,7 @@ function buildFamilies_(sh) {
 function famHeaders_(sh) {
   sh.getRange(1, 1, 1, FAM_HEAD.length).setValues([FAM_HEAD]);
   head_(sh.getRange(1, 1, 1, FAM_HEAD.length));
-  sh.getRange(2, F.login + 1, sh.getMaxRows() - 1, 3).setNumberFormat('@').setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);
+  sh.getRange(2, F.login + 1, sh.getMaxRows() - 1, 4).setNumberFormat('@').setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);
   sh.setColumnWidth(F.login + 1, 220);
 }
 
@@ -650,7 +650,7 @@ function startNewWeek(week) {
 
 function doGet(e) {
   var a = e && e.parameter && e.parameter.action;
-  if (a === 'products') return json_({ ok: true, products: readProducts_(), canCreate: canCreate_(), login: true });
+  if (a === 'products') return json_({ ok: true, products: readProducts_(), canCreate: canCreate_(), login: true, bin: true });
   return json_({ ok: true, app: SITE_NAME, message: 'The script is working.' });
 }
 
@@ -680,6 +680,7 @@ function handle_(q) {
       case 'login': return apiLogin_(q);
       case 'setlogin': return apiSetLogin_(q);
       case 'sync': return apiSync_(q);
+      case 'bin': return apiBin_(q);
       case 'remind': return remindersReady_() ? apiRemind_(q) : { ok: false, error: 'Email reminders are not switched on yet. Use the calendar button instead.' };
       case 'confirm': return apiConfirm_(q);
       case 'stop': return apiStop_(q);
@@ -705,6 +706,59 @@ function apiCreate_(q) {
   var plan = cleanPlan_(q.plan);
   if (!plan.baskets.length) return { ok: false, error: 'Add at least one person first.' };
   return state_(addFamily_(plan, cleanTicks_(q.ticks)));
+}
+
+/* ---------- DOOM BIN ---------- */
+
+/** Applies a family's Doom Bin changes in order and sends back the latest board. */
+function apiBin_(q) {
+  var f = findFamily_(q.code);
+  if (!f) return missing_();
+  var b = parse_(f.row[F.bin], null) || newBin_(), ops = Array.isArray(q.ops) ? q.ops.slice(0, 200) : [];
+  ops.forEach(function (o) {
+    var before = b.done.paid + b.done.rescued + b.done.given;
+    applyBin_(b, o, text_);
+    if (b.done.paid + b.done.rescued + b.done.given > before) log_(o.t === 'give' ? 'bin item donated' : 'bin chore done', '');
+  });
+  if (ops.length) {
+    var out = JSON.stringify(b);
+    if (out.length > 45000) return { ok: false, error: 'The bins are too full to save. Clear some things out first.' };
+    f.row[F.bin] = out;
+    f.row[F.active] = new Date();
+    saveFamily_(f);
+  }
+  return { ok: true, bin: b };
+}
+
+function applyBin_(b, o, clean) {
+  // b is one family's Doom Bin, o is one change. The website and the Sheet both run this same code.
+  var id = /^[a-z0-9]{1,12}$/;
+  if (!o || typeof o !== 'object') return b;
+  var it = id.test(o.id) && Object.prototype.hasOwnProperty.call(b.items, o.id) ? b.items[o.id] : null;
+  if (o.t === 'add' && !it && id.test(o.id) && id.test(o.w) && Object.keys(b.items).length < 150) {
+    b.items[o.id] = { w: o.w, n: clean(o.n, 40) || 'Something', s: 'bin', d: /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(o.d) ? o.d : '2026-01-01T00:00' };
+  } else if (o.t === 'back' && it) {
+    b.done[it.s === 'tote' ? 'rescued' : 'paid']++; delete b.items[o.id];
+  } else if (o.t === 'undo' && it) {
+    delete b.items[o.id];
+  } else if (o.t === 'tote' && it && it.s === 'bin') {
+    it.s = 'tote'; it.d = /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(o.d) ? o.d : it.d;
+  } else if (o.t === 'give' && it && it.s === 'tote') {
+    b.done.given++; delete b.items[o.id];
+  } else if (o.t === 'set' && o.set && typeof o.set === 'object') {
+    var s = o.set, list = function (a, max) { return (Array.isArray(a) ? a : []).slice(0, max).map(function (x) { return clean(x, 60); }).filter(String); };
+    var people = (Array.isArray(s.people) ? s.people : []).slice(0, 12).filter(function (p) { return p && id.test(p.id); })
+      .map(function (p) { return { id: p.id, name: clean(p.name, 24) || 'Someone', color: Math.abs(Number(p.color) || 0) % 8 }; });
+    if (people.length) b.people = people;
+    b.day = [0, 1, 2, 3, 4, 5, 6].indexOf(Number(s.day)) > -1 ? Number(s.day) : b.day;
+    b.hour = Number(s.hour) >= 6 && Number(s.hour) <= 22 ? Math.floor(Number(s.hour)) : b.hour;
+    b.quick = list(s.quick, 30); b.deep = list(s.deep, 30); b.perks = list(s.perks, 12);
+    b.ready = true;
+  }
+  return b;
+}
+function newBin_() {
+  return { ready: false, people: [], day: 4, hour: 18, quick: [], deep: [], perks: [], items: {}, done: { paid: 0, rescued: 0, given: 0 } };
 }
 
 /* ---------- FAMILY LOGINS ---------- */
@@ -803,7 +857,7 @@ function addFamily_(plan, ticks) {
   row[F.loads] = countDone_(ticks); row[F.rev] = 1; row[F.plan] = JSON.stringify(plan); row[F.ticks] = JSON.stringify(ticks);
   row[F.email] = ''; row[F.status] = 'off'; row[F.hour] = ''; row[F.tz] = ''; row[F.sent] = '';
   row[F.stop] = 'k' + Utilities.getUuid().replace(/-/g, '');
-  row[F.login] = ''; row[F.salt] = ''; row[F.hash] = '';
+  row[F.login] = ''; row[F.salt] = ''; row[F.hash] = ''; row[F.bin] = '';
   sh.appendRow(row);
   log_('new family', plan.baskets.length + ' baskets');
   return findFamily_(code);
