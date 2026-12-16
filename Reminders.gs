@@ -93,7 +93,7 @@ function dueReminder_(r, now) {
 function sendReminder_(to, names, tomorrow, stopKey, code) {
   var site = siteUrl_(), board = site + (code ? '#family=' + code : ''), who = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0];
   var when = tomorrow ? 'Tomorrow' : 'Today', stop = site + '?stop=' + stopKey;
-  var steps = tomorrow ? ['Bring the dirty basket to the washer tonight.', 'Check pockets.', 'Spray any stains.'] : ['Wash it.', 'Dry it. Empty the lint screen.', 'Dump it in the clean basket. Hang only what wrinkles.', 'Swap the baskets.'];
+  var steps = tomorrow ? ['Bring the dirty basket to the washer tonight.', 'Check pockets.', 'Spray any stains.'] : ['Wash it.', 'Dry it. Empty the lint screen.', 'Dump it in the clean basket. Hang only what wrinkles.', 'Reset: both baskets back in their spots.'];
   MailApp.sendEmail({
     to: to, name: SITE_NAME, subject: when + ' is laundry day for ' + who,
     body: when + ' is laundry day for ' + who + '.\n\n' + steps.join('\n') + '\n\nCheck it off: ' + board + '\n\nStop these emails: ' + stop,

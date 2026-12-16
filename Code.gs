@@ -33,7 +33,7 @@ var PRODUCTS = [
   "group": "Start",
   "id": "baskets",
   "name": "Matching laundry baskets",
-  "why": "The whole system runs on two per person: one filling up, one emptying out. Matching ones stack and swap.",
+  "why": "The whole system runs on two per person: one filling up, one emptying out. Matching ones stack neatly.",
   "qty": "2 per person",
   "search": "stackable laundry baskets set"
  },
@@ -378,7 +378,7 @@ function buildTracker_(sh) {
   sh.getRange('B5:J5').setFontSize(16).setFontWeight('bold').setFontColor(C.ink).setBackground(C.pale);
   sh.setRowHeight(5, 42);
 
-  sh.getRange(7, 2, 1, 9).setValues([['Wash day', 'Family member', 'Sock brand and color', 'Washed', 'Dried', 'In clean basket', 'Baskets swapped', 'Status', 'Hang these only']]);
+  sh.getRange(7, 2, 1, 9).setValues([['Wash day', 'Family member', 'Sock brand and color', 'Washed', 'Dried', 'In clean basket', 'Baskets reset', 'Status', 'Hang these only']]);
   head_(sh.getRange(7, 2, 1, 9));
   var rows = [
     ['Monday', 'Family Member 1', 'Nike - all black', 'School shirts'],
@@ -413,7 +413,7 @@ function buildRules_(sh) {
   var rules = [
     ['1', 'One person, one wash day', 'Each person has their own hamper and their own day. Towels and bedding get a day too.', 'No sorting. Everything in the load belongs to one person.'],
     ['2', 'Stop folding everyday clothes', 'Tees, shorts, pajamas, underwear and socks go straight to the clean basket or open bins. Hang only what wrinkles.', 'The slowest part of laundry is gone.'],
-    ['3', 'The two-basket swap', 'Two matching baskets each, one clean and one dirty. On wash day the dirty one is washed and they trade places.', 'Nothing to put away. They wear clothes out of the clean basket all week.'],
+    ['3', 'Two baskets each', 'Clean is always clean and Dirty is always dirty. On wash day, wash what is in Dirty, dump it in Clean, and put both baskets back.', 'Nothing to put away. They wear clothes out of the clean basket all week.'],
     ['4', 'The same-sock shortcut', 'One brand and one color of sock per person.', 'Any two socks are a pair.']
   ];
   sh.getRange(4, 2, 1, 4).setValues([['#', 'Rule', 'How it works', 'What you get']]);
@@ -485,11 +485,11 @@ function buildInstagram_(sh) {
   var tags = '#laundryhack #momlife #parentinghacks #homeorganization #nofoldlaundry';
   var rows = [
     ['1', 'The big one (7-slide carousel)',
-      '1. Unpopular parenting opinion: folding kids\' clothes is a scam.\n2. The real problem is not washing. It is sorting, folding and one person doing all of it.\n3. Rule 1: everyone gets their own wash day. One person per load means nothing to sort.\n4. Rule 2: no folding tees, shorts, pajamas or socks. Hang only what wrinkles.\n5. Rule 3: two baskets each. The dirty one gets washed, the clean one gets worn. Then they trade places.\n6. Rule 4: one sock style per person. Any two are a pair.\n7. Save this for Sunday night. Free week planner at the link in bio.',
+      '1. Unpopular parenting opinion: folding kids\' clothes is a scam.\n2. The real problem is not washing. It is sorting, folding and one person doing all of it.\n3. Rule 1: everyone gets their own wash day. One person per load means nothing to sort.\n4. Rule 2: no folding tees, shorts, pajamas or socks. Hang only what wrinkles.\n5. Rule 3: two baskets each. Wear from Clean, drop in Dirty. On wash day, Dirty gets washed and refills Clean.\n6. Rule 4: one sock style per person. Any two are a pair.\n7. Save this for Sunday night. Free week planner at the link in bio.',
       'Nobody at school has ever asked if my kid\'s pajamas were folded.\n\nThis is the no-sort, no-fold laundry loop. Four rules and about 15 minutes of hands-on time a day.\n\nWhose day would be Monday at your house?\n\n' + tags],
-    ['2', 'The two-basket swap (Reel)',
-      'Shot 1: full dirty basket, nearly empty clean basket.\nShot 2: dirty clothes go in the washer.\nShot 3: warm clothes get dumped in the empty basket.\nShot 4: the baskets trade places. Walk away.\nText on screen: "That\'s it. That\'s the whole job."',
-      'Two baskets per kid. One fills up while the other empties out. On wash day they trade places and there is nothing left to put away.\n\nPrint free Clean and Dirty labels at the link in bio.\n\n' + tags],
+    ['2', 'The two-basket system (Reel)',
+      'Shot 1: full dirty basket, nearly empty clean basket.\nShot 2: dirty clothes go in the washer.\nShot 3: warm clothes get dumped in the clean basket.\nShot 4: both baskets go back in their spots. Walk away.\nText on screen: "That\'s it. That\'s the whole job."',
+      'Two baskets per kid. One fills up while the other empties out. On wash day the dirty one gets washed and refills the clean one, so there is nothing left to put away.\n\nPrint free Clean and Dirty labels at the link in bio.\n\n' + tags],
     ['3', 'Same-sock shortcut (4 slides)',
       '1. I have not matched a sock in months.\n2. Every person gets one brand and one color.\n3. Kid A is all black. Kid B is all gray. Parents are all navy.\n4. Grab any two. Done.',
       'The sock bag is gone. What color would each person get at your house?\n\n' + tags],
