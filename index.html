@@ -41,7 +41,7 @@ header{padding:18px 0}.brand{font-family:var(--display);font-size:1.6rem;display
 .house{border:5px solid var(--ink);border-top:0;display:grid;background:var(--ink);gap:5px}
 @media (min-width:720px){.house{grid-template-columns:1fr 1fr}}
 .room{padding:22px;color:var(--ink);text-decoration:none;display:flex;flex-direction:column;gap:10px;min-height:340px}.room svg{width:100%;height:170px;margin-top:auto}
-.room img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:50% 70%;margin-top:auto;border-radius:10px;border:3px solid #fff}.room.morn{background:#FFE3A8}.room.morn img{border-color:var(--ink);object-position:50% 45%}.room.laundry img{border-color:var(--ink)}.room.laundry{background:#D3EAFB}.room.hall{background:#1B1A4B;color:#fff}.room.off{background:#E4E6EE;min-height:150px}.room .go{font-weight:700;background:var(--sun);color:var(--ink);border:2px solid var(--ink);border-radius:10px;padding:10px 16px;align-self:flex-start}
+.room img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:50% 70%;margin-top:auto;border-radius:10px;border:3px solid #fff}.room.morn{background:#FFE3A8}.room.morn img{border-color:var(--ink);object-position:50% 45%}.room.laundry img{border-color:var(--ink)}.room.laundry{background:#D3EAFB}.room.hall{background:#1B1A4B;color:#fff}.room.off{background:#E4E6EE;min-height:150px}.room.meal{background:#CDEFD9;min-height:150px}.room .go{font-weight:700;background:var(--sun);color:var(--ink);border:2px solid var(--ink);border-radius:10px;padding:10px 16px;align-self:flex-start}
 .why{background:#fff;border-top:5px solid var(--ink);padding:52px 0}.why p{max-width:66ch;margin:12px 0}.why h2{margin-top:6px}.why p+h2{margin-top:44px}.why h3{font-size:1.2rem;line-height:1.3;margin:26px 0 0}
 .ground{background:#5DB487;border-top:5px solid var(--ink);padding:44px 0;margin-top:0}.ground .wrap{display:grid;gap:26px}@media (min-width:720px){.ground .wrap{grid-template-columns:repeat(3,1fr)}}.ground strong{font-size:1.15rem;display:block}
 footer{background:var(--ink);color:#fff;padding:32px 0;font-size:.97rem}footer p+p{margin-top:8px}footer a{color:var(--sun)}
@@ -51,13 +51,23 @@ footer{background:var(--ink);color:#fff;padding:32px 0;font-size:.97rem}footer p
  <h1>Call a truce with housework.</h1>
  <p class="lead">Less housework. Less arguing. Pick the room that wears you out. Each one has a few simple rules, a free tool for your family and something to print for the wall.</p>
  <svg class="roof" viewBox="0 0 1000 150" aria-hidden="true"><g stroke="#12235A" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M770 92V8"/><path d="M770 10c26-12 42 12 74 0v40c-32 12-48-12-74 0z" fill="#fff"/></g><path d="M3 148 500 6l497 142z" fill="#D93A32" stroke="#12235A" stroke-width="5" stroke-linejoin="round"/><circle cx="500" cy="88" r="26" fill="#FFD02E" stroke="#12235A" stroke-width="5"/><path d="M500 62v52M474 88h52" stroke="#12235A" stroke-width="4"/></svg>
+<div id="quiz" style="background:#fff;border:3px solid #12235A;border-radius:16px;padding:20px;margin:26px 0"><h2 style="font-size:clamp(1.5rem,4vw,2.2rem)">What's your family's biggest fight?</h2>
+<div class="qopts" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px">
+<button type="button" data-r="laundry" style="min-height:48px;padding:10px 16px;border:2px solid #12235A;border-radius:10px;background:#FFD02E;font:700 1rem Figtree,system-ui,sans-serif;color:#12235A;cursor:pointer">Laundry piles</button>
+<button type="button" data-r="doombin" style="min-height:48px;padding:10px 16px;border:2px solid #12235A;border-radius:10px;background:#FFD02E;font:700 1rem Figtree,system-ui,sans-serif;color:#12235A;cursor:pointer">Stuff left everywhere</button>
+<button type="button" data-r="mornings" style="min-height:48px;padding:10px 16px;border:2px solid #12235A;border-radius:10px;background:#FFD02E;font:700 1rem Figtree,system-ui,sans-serif;color:#12235A;cursor:pointer">Getting out the door</button>
+<button type="button" data-r="mealtime" style="min-height:48px;padding:10px 16px;border:2px solid #12235A;border-radius:10px;background:#FFD02E;font:700 1rem Figtree,system-ui,sans-serif;color:#12235A;cursor:pointer">"What's for dinner?"</button>
+<button type="button" data-r="chores" style="min-height:48px;padding:10px 16px;border:2px solid #12235A;border-radius:10px;background:#FFD02E;font:700 1rem Figtree,system-ui,sans-serif;color:#12235A;cursor:pointer">Nobody helps</button>
+</div><p id="qOut" style="margin-top:14px;font-size:1.1rem" aria-live="polite"></p></div>
+<script>(function(){var R={laundry:["Laundry Loop","Everyone gets one wash day, and folding mostly disappears.","laundry/"],doombin:["The Doom Bin","Anything left out goes in its owner's bin. A two-minute chore wins it back.","doombin/"],mornings:["Mornings","Pack the night before and let a chime call out each step.","mornings/"],mealtime:["Mealtime","Theme nights decide dinner, and every kid gets a kitchen job.","mealtime/"],chores:["Chores by age","See what each kid can really do, and how to make it stick.","chores/"]};
+document.querySelectorAll("#quiz button").forEach(function(b){b.onclick=function(){var r=R[b.dataset.r];document.getElementById("qOut").innerHTML="<b>Start with "+r[0]+".</b> "+r[1]+' <a href="'+r[2]+'">Go to '+r[0]+"</a>";if(window.gtag)gtag("event","quiz_pick",{pick:b.dataset.r})}})})();</script>
  <div class="house">
   <a class="room laundry" href="laundry/"><h2>Laundry Loop</h2><p>Less sorting. Less matching. Less folding. Everyone gets a wash day.</p><span class="go">Fix laundry</span>
    <img src="laundry/pics/baskets.jpg" width="1200" height="667" alt="Two matching woven baskets labeled Clean and Dirty, the clean one full of unfolded kids clothes"></a>
   <a class="room hall" href="doombin/"><h2>The Doom Bin</h2><p>Left it out? It's in your bin. Win it back with a two-minute chore.</p><span class="go">Fix clutter</span>
    <img src="doombin/pics/full.jpg" width="480" height="360" alt="A woven basket labeled Doom Bin with a hoodie and charger inside"></a>
   <a class="room morn" href="mornings/"><h2>Mornings</h2><p>Less yelling. Less scrambling. Pack at night and let the clock do the nagging.</p><span class="go">Fix mornings</span><img src="mornings/pics/launchpad.jpg" width="1000" height="1046" alt="Backpacks on hooks above a bench with water bottles and kids shoes by the front door"></a>
-  <div class="room off"><h2>Mealtime</h2><p>Still being built.</p></div>
+  <a class="room meal" href="mealtime/" style="text-decoration:none;color:inherit"><h2>Mealtime</h2><p>Theme nights decide dinner. Every kid gets a kitchen job.</p><span class="go">Fix dinner</span><svg viewBox="0 0 100 100" width="150" height="150" aria-hidden="true" style="margin:14px auto 0;display:block"><circle cx="50" cy="52" r="40" fill="#fff" stroke="#12235A" stroke-width="4"/><circle cx="50" cy="52" r="26" fill="none" stroke="#12235A" stroke-width="3"/><circle cx="44" cy="48" r="6" fill="#E2583E"/><circle cx="56" cy="58" r="5" fill="#FFD02E"/></svg></a>
   
  </div></div>
  <section class="why"><div class="wrap">
@@ -72,7 +82,7 @@ footer{background:var(--ink);color:#fff;padding:32px 0;font-size:.97rem}footer p
   <h3>How do I stop yelling every school morning?</h3>
   <p>Move the hard part to the night before. Bags, bottles, shoes and clothes go by the door before bed. In the morning, count back from the minute you leave and let a chime call out each step.</p>
   <h3>What age can kids start helping?</h3>
-  <p>Around three, with small jobs like tossing clothes in a basket. By six to eight, many kids can carry a basket and wipe a counter. By nine to twelve, they can run most of a load. You know your child best, and detergent and cleaning products stay with the grown-ups.</p>
+  <p>Around three, with small jobs like tossing clothes in a basket. By six to eight, many kids can carry a basket and wipe a counter. By nine to twelve, they can run most of a load. You know your child best, and detergent and cleaning products stay with the grown-ups. See the full list of <a href="chores/">chores by age</a>.</p>
  </div></section>
  <div class="ground"><div class="wrap"><p><strong>Free to use</strong>No app to install. It works in your phone's browser.</p><p><strong>One family login</strong>Sign up once in Laundry Loop to share your plan with every phone in the house.</p><p><strong>Guidelines, not laws</strong>Keep the parts that help your family and skip the rest.</p></div></div>
 </main>
